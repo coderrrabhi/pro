@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { sellingRate } from '../_shared/pricing.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -23,7 +24,7 @@ interface ProviderService {
 // Transform a provider service to our format
 function transformService(s: ProviderService, provider_id: string, markup_percent: number, categoryOverride?: string) {
   const baseRate = parseFloat(s.rate) || 0
-  const markedUpRate = baseRate * (1 + markup_percent / 100)
+  const markedUpRate = sellingRate(baseRate, markup_percent)
 
   let speed = 'medium'
   const nameLower = s.name.toLowerCase()
@@ -77,6 +78,8 @@ function transformService(s: ProviderService, provider_id: string, markup_percen
     category,
     description: s.desc || null,
     price: Number(markedUpRate.toFixed(5)),
+    provider_rate: Number(baseRate.toFixed(5)),
+    markup_percent: Number(markup_percent) || 0,
     min_quantity: parseInt(s.min) || 10,
     max_quantity: parseInt(s.max) || 100000,
     speed,
@@ -150,6 +153,10 @@ serve(async (req) => {
       search_query = '',  // Search query for filtering
       category_override = '' // Override category for auto-import from bundles (e.g., "Instagram Saves")
     } = await req.json()
+
+    if (action === 'import' && provider_id) {
+      await supabase.from('providers').update({ default_markup_percent: Number(markup_percent) || 0 }).eq('id', provider_id)
+    }
 
     if (!provider_id) {
       return new Response(JSON.stringify({ error: 'Provider ID required' }), {

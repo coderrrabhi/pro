@@ -256,6 +256,7 @@ serve(async (req) => {
         await supabase.from('orders').update({ 
           status: 'processing', 
           provider_order_id: providerOrderId, 
+          provider_account_id: provider.accountId ?? null,
           error_message: null 
         }).eq('id', order_id)
 

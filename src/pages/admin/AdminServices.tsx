@@ -58,6 +58,8 @@ export default function AdminServices() {
     quality: 'standard',
     drip_feed_enabled: true,
     is_active: true,
+    markup_percent: '',
+    provider_rate: '',
   });
 
   const { data: services, isLoading } = useQuery({
@@ -111,6 +113,7 @@ export default function AdminServices() {
       const { error } = await supabase
         .from('services')
         .update({
+          ...(formData.markup_percent !== '' ? { markup_percent: parseFloat(formData.markup_percent) } : {}),
           provider_service_id: formData.provider_service_id,
           name: formData.name,
           category: formData.category,
@@ -212,6 +215,8 @@ export default function AdminServices() {
       quality: 'standard',
       drip_feed_enabled: true,
       is_active: true,
+      markup_percent: '',
+      provider_rate: '',
     });
   };
 
@@ -228,6 +233,8 @@ export default function AdminServices() {
       quality: service.quality || 'standard',
       drip_feed_enabled: service.drip_feed_enabled || false,
       is_active: service.is_active || true,
+      markup_percent: (service as any).markup_percent != null ? String((service as any).markup_percent) : '',
+      provider_rate: (service as any).provider_rate != null ? String((service as any).provider_rate) : '',
     });
     setEditingService(service);
   };
@@ -445,6 +452,8 @@ interface ServiceFormProps {
     quality: string;
     drip_feed_enabled: boolean;
     is_active: boolean;
+    markup_percent?: string;
+    provider_rate?: string;
   };
   setFormData: (data: any) => void;
   onSubmit: () => void;
@@ -512,6 +521,24 @@ function ServiceForm({ formData, setFormData, onSubmit, isLoading, categories, i
             onChange={(e) => setFormData({ ...formData, price: e.target.value })}
             className="input-glass"
           />
+        </div>
+        <div className="space-y-2">
+          <Label>Markup %</Label>
+          <Input
+            type="number"
+            step="0.1"
+            placeholder={formData.provider_rate ? 'e.g. 20' : 'no provider rate yet'}
+            value={formData.markup_percent ?? ''}
+            onChange={(e) => {
+              const pct = e.target.value;
+              const base = parseFloat(formData.provider_rate ?? '');
+              const next: any = { ...formData, markup_percent: pct };
+              if (pct !== '' && Number.isFinite(base) && base > 0) next.price = (base * (1 + parseFloat(pct) / 100)).toFixed(5);
+              setFormData(next);
+            }}
+            className="input-glass"
+          />
+          {formData.provider_rate && <p className="text-[11px] text-muted-foreground">Provider rate: {formData.provider_rate}</p>}
         </div>
         <div className="space-y-2">
           <Label>Min Qty</Label>

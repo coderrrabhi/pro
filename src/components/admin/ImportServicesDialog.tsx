@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import {
@@ -73,6 +73,13 @@ export function ImportServicesDialog({ open, onOpenChange, onImportSuccess }: Im
       return Array.from(uniqueMap.values());
     },
   });
+
+  // Pre-fill this provider's saved markup %
+  useEffect(() => {
+    if (!selectedProvider) return;
+    (supabase as any).from('providers').select('default_markup_percent').eq('id', selectedProvider).maybeSingle()
+      .then(({ data }: any) => { if (data?.default_markup_percent != null) setMarkupPercent(Number(data.default_markup_percent)); });
+  }, [selectedProvider]);
 
   // Fetch services from provider API
   const { data: providerServices, isLoading: loadingServices, refetch: fetchServices, isFetching } = useQuery({

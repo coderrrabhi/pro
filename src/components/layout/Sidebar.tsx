@@ -14,12 +14,13 @@ const userNavItems = [
   { icon: Sparkles, label: 'Engagement Orders', path: '/engagement-orders' },
   { icon: Droplets, label: 'Mass Order', path: '/mass-order', highlight: true },
   { icon: Wallet, label: 'Wallet', path: '/wallet' },
+  { icon: Code2, label: 'API', path: '/api-panel' },
   { icon: LifeBuoy, label: 'Support', path: '/support' },
   { icon: Settings, label: 'Settings', path: '/settings' },
 ];
 
 
-const adminNavItems = [{ icon: Shield, label: 'Admin Panel', path: '/admin' }, { icon: Package, label: 'Single Order Services', path: '/admin/single-order-services' }];
+const adminNavItems = [{ icon: Shield, label: 'Admin Panel', path: '/admin' }, { icon: Package, label: 'Single Order Services', path: '/admin/single-order-services' }, { icon: Zap, label: 'Providers', path: '/admin/provider-accounts' }];
 
 export function Sidebar({ onClose }: SidebarProps) {
   const location = useLocation();

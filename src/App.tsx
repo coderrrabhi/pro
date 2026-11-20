@@ -53,6 +53,7 @@ const Services = lazy(() => import("./pages/Services"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Support = lazy(() => import("./pages/Support"));
 const ApiAccess = lazy(() => import("./pages/ApiAccess"));
+const ApiV2 = lazy(() => import("./pages/ApiV2"));
 const EngagementOrderDetail = lazy(() => import("./pages/EngagementOrderDetail"));
 const MassOrder = lazy(() => import("./pages/MassOrder"));
 const InstagramPage = lazy(() => import("./pages/Instagram"));
@@ -76,6 +77,7 @@ const AdminTopupPlan = lazy(() => import("./pages/admin/AdminTopupPlan"));
 const AdminOxapayLog = lazy(() => import("./pages/admin/AdminOxapayLog"));
 const AdminSecurityAudit = lazy(() => import("./pages/admin/AdminSecurityAudit"));
 const AdminWebhookEvents = lazy(() => import("./pages/admin/AdminWebhookEvents"));
+const AdminTelegramAlerts = lazy(() => import("./pages/admin/AdminTelegramAlerts"));
 
 const TermsOfService = lazy(() => import("./pages/legal/TermsOfService"));
 const PrivacyPolicy = lazy(() => import("./pages/legal/PrivacyPolicy"));
@@ -175,6 +177,7 @@ const App = () => {
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/support" element={<Support />} />
                     <Route path="/api-access" element={<ApiAccess />} />
+                    <Route path="/api-panel" element={<ApiV2 />} />
 
                     {/* Engagement */}
                     <Route path="/engagement-order" element={<EngagementOrder />} />
@@ -203,6 +206,7 @@ const App = () => {
                     <Route path="/admin/oxapay-log" element={<AdminGuard><AdminOxapayLog /></AdminGuard>} />
                     <Route path="/admin/security-audit" element={<AdminGuard><AdminSecurityAudit /></AdminGuard>} />
                     <Route path="/admin/webhook-events" element={<AdminGuard><AdminWebhookEvents /></AdminGuard>} />
+                    <Route path="/admin/telegram-alerts" element={<AdminGuard><AdminTelegramAlerts /></AdminGuard>} />
 
                     {/* Legal */}
                     <Route path="/terms" element={<TermsOfService />} />

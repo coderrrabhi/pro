@@ -12,7 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Edit, Trash2, Key, Clock, Link as LinkIcon, ArrowLeft } from "lucide-react";
+import { Plus, Edit, Trash2, Key, Clock, Link as LinkIcon, ArrowLeft, Wallet, Download } from "lucide-react";
+import { ImportServicesDialog } from "@/components/admin/ImportServicesDialog";
 import { formatDistanceToNow } from "date-fns";
 import { useNavigate } from "react-router-dom";
 
@@ -41,6 +42,14 @@ export default function AdminProviderAccounts() {
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<ProviderAccount | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [balances, setBalances] = useState<Record<string, string>>({});
+  const checkBalance = async (id: string) => {
+    setBalances((b) => ({ ...b, [id]: "checking…" }));
+    const { data, error } = await supabase.functions.invoke("admin-provider-tools", { body: { action: "balance", account_id: id } });
+    const text = error ? "Unavailable" : data?.error ? `Error: ${data.error}` : `${data.balance} ${data.currency}`;
+    setBalances((b) => ({ ...b, [id]: text }));
+  };
   
   // Form state
   const [formData, setFormData] = useState({
@@ -393,6 +402,13 @@ export default function AdminProviderAccounts() {
           </Dialog>
         </div>
 
+        <div className="flex justify-end">
+          <Button variant="outline" className="gap-2" onClick={() => setImportOpen(true)}>
+            <Download className="h-4 w-4" /> Import Services
+          </Button>
+        </div>
+        <ImportServicesDialog open={importOpen} onOpenChange={setImportOpen} onImportSuccess={() => queryClient.invalidateQueries()} />
+
         {/* Info Card */}
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="p-4">
@@ -467,6 +483,10 @@ export default function AdminProviderAccounts() {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-2">
+                              {balances[account.id] && <span className="text-xs text-muted-foreground">{balances[account.id]}</span>}
+                              <Button variant="outline" size="sm" onClick={() => checkBalance(account.id)}>
+                                <Wallet className="h-4 w-4 mr-1" /> Check balance
+                              </Button>
                               <Button
                                 variant="ghost"
                                 size="icon"

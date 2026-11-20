@@ -223,7 +223,8 @@ Deno.serve(async (req) => {
         const { error: updateError } = await supabase
           .from("services")
           .update({ 
-            price: rawCost,
+            // Admin selling price is never auto-changed; only the provider cost is refreshed.
+            provider_rate: rawCost,
             updated_at: new Date().toISOString()
           })
           .eq("id", serviceId);

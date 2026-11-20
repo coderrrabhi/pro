@@ -662,6 +662,7 @@ Deno.serve(async (req) => {
             const statuses: Record<string,string> = { completed: 'completed', complete: 'completed', partial: 'partial', canceled: 'cancelled', cancelled: 'cancelled', pending: 'processing', inprogress: 'processing', processing: 'processing' };
             const remains = Number(result.remains), startCount = Number(result.start_count);
             await supabase.from('orders').update({ status: statuses[statusKey] || 'processing', ...(Number.isFinite(remains) ? { remains: Math.max(0, remains) } : {}), ...(Number.isFinite(startCount) ? { start_count: Math.max(0, startCount) } : {}), updated_at: new Date().toISOString() }).eq('id', o.id).in('status', ['pending','processing']);
+            if (['partial','cancelled'].includes(statuses[statusKey])) await supabase.rpc('refund_order_remains', { p_order_id: o.id });
           } catch { console.warn('Single Order status temporarily unavailable', o.id); }
         }));
       }

@@ -80,7 +80,7 @@ export default function Orders() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('orders')
-        .select('id, order_number, status, price, link, quantity, remains, start_count, provider_order_id, is_organic_mode, is_drip_feed, single_order_service_id, created_at, updated_at, error_message, service:services(name, category)')
+        .select('id, order_number, status, price, link, quantity, remains, start_count, provider_order_id, is_organic_mode, is_drip_feed, single_order_service_id, created_at, updated_at, error_message, service:user_services(name, category)')
         .eq('user_id', user?.id)
         .order('created_at', { ascending: false })
         .limit(200);

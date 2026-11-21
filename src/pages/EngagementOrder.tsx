@@ -202,7 +202,7 @@ export default function EngagementOrder() {
           *,
           items:bundle_items(
             *,
-            service:services(id, name, price, min_quantity, max_quantity)
+            service:user_services(id, name, price, min_quantity, max_quantity)
           )
         `)
         .eq('platform', platform)
@@ -257,7 +257,7 @@ export default function EngagementOrder() {
     queryKey: ['all-active-services'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('services')
+        .from('user_services')
         .select('id, name, price, min_quantity, max_quantity, category')
         .eq('is_active', true)
         .order('price', { ascending: true });

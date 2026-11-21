@@ -38,6 +38,8 @@ export interface Wallet {
 }
 
 export interface Service {
+  api_service_id: number;
+  platform?: string;
   id: string;
   provider_id: string | null;
   provider_service_id: string;

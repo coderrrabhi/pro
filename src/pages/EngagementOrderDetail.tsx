@@ -108,7 +108,7 @@ export default function EngagementOrderDetail() {
           bundle:engagement_bundles(*),
           items:engagement_order_items(
             *,
-            service:services(name, price, min_quantity),
+            service:user_services(name, price, min_quantity),
             runs:organic_run_schedule(*)
           )
         `)

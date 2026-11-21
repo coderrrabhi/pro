@@ -1,3 +1,4 @@
+import { SINGLE_PLATFORMS, SINGLE_CATEGORIES } from '@/lib/single-order';
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -47,6 +48,7 @@ export default function AdminServices() {
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [isSyncingPrices, setIsSyncingPrices] = useState(false);
   const [formData, setFormData] = useState({
+    platform: 'Other',
     provider_service_id: '',
     name: '',
     category: '',
@@ -80,6 +82,7 @@ export default function AdminServices() {
       const { error } = await supabase
         .from('services')
         .insert({
+          platform: formData.platform,
           provider_service_id: formData.provider_service_id,
           name: formData.name,
           category: formData.category,
@@ -114,6 +117,7 @@ export default function AdminServices() {
         .from('services')
         .update({
           ...(formData.markup_percent !== '' ? { markup_percent: parseFloat(formData.markup_percent) } : {}),
+          platform: formData.platform,
           provider_service_id: formData.provider_service_id,
           name: formData.name,
           category: formData.category,
@@ -204,7 +208,8 @@ export default function AdminServices() {
 
   const resetForm = () => {
     setFormData({
-      provider_service_id: '',
+      platform: 'Other',
+    provider_service_id: '',
       name: '',
       category: '',
       description: '',
@@ -222,6 +227,7 @@ export default function AdminServices() {
 
   const openEditDialog = (service: Service) => {
     setFormData({
+      platform: service.platform || 'Other',
       provider_service_id: service.provider_service_id,
       name: service.name,
       category: service.category,
@@ -240,7 +246,7 @@ export default function AdminServices() {
   };
 
   const filteredServices = services?.filter(service =>
-    service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    String(service.api_service_id).includes(searchQuery.replace(/^#/,'')) || service.provider_service_id.includes(searchQuery) || service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     service.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -347,7 +353,7 @@ export default function AdminServices() {
               <table className="w-full">
                 <thead className="bg-secondary/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Service</th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Service No.</th><th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Provider ID</th><th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Service</th>
                     <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Category</th>
                     {/* Price/1K column removed — pricing is now set at bundle level (/admin/bundles) */}
                     <th className="px-4 py-3 text-left text-sm font-medium text-muted-foreground">Min/Max</th>
@@ -357,11 +363,11 @@ export default function AdminServices() {
                 </thead>
                 <tbody className="divide-y divide-border">
                   {filteredServices.map((service) => (
-                    <tr key={service.id} className="hover:bg-secondary/20 transition-colors">
+                    <tr key={service.id} className="hover:bg-secondary/20 transition-colors"><td className="px-4 py-4">#{service.api_service_id}</td><td className="px-4 py-4">{service.provider_service_id}</td>
                       <td className="px-4 py-4">
                         <div>
                           <p className="font-medium">{service.name}</p>
-                          <p className="text-xs text-muted-foreground">ID: {service.provider_service_id}</p>
+                          <p className="text-xs text-muted-foreground">{service.platform}</p>
                         </div>
                       </td>
                       <td className="px-4 py-4 text-sm text-muted-foreground">{service.category}</td>
@@ -441,6 +447,7 @@ export default function AdminServices() {
 
 interface ServiceFormProps {
   formData: {
+    platform: string;
     provider_service_id: string;
     name: string;
     category: string;
@@ -476,13 +483,13 @@ function ServiceForm({ formData, setFormData, onSubmit, isLoading, categories, i
           />
         </div>
         <div className="space-y-2">
-          <Label>Category</Label>
+          <Label>Category</Label><Input aria-label="Custom category" value={formData.category} onChange={e=>setFormData({...formData,category:e.target.value})} placeholder="Instagram Views"/>
           <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}>
             <SelectTrigger className="input-glass">
               <SelectValue placeholder="Select category" />
             </SelectTrigger>
             <SelectContent>
-              {categories.map((cat) => (
+              {[...new Set([...SINGLE_CATEGORIES,...categories])].map((cat) => (
                 <SelectItem key={cat} value={cat}>{cat}</SelectItem>
               ))}
             </SelectContent>
@@ -491,7 +498,7 @@ function ServiceForm({ formData, setFormData, onSubmit, isLoading, categories, i
       </div>
 
       <div className="space-y-2">
-        <Label>Service Name</Label>
+        <Label>Platform</Label><Select value={formData.platform} onValueChange={v=>setFormData({...formData,platform:v})}><SelectTrigger aria-label="Service platform"><SelectValue/></SelectTrigger><SelectContent>{SINGLE_PLATFORMS.slice(1).map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select><Label>Service Name</Label>
         <Input
           placeholder="e.g., Instagram Views - High Quality"
           value={formData.name}

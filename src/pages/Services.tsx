@@ -29,7 +29,7 @@ export default function Services() {
   const categories = ['All', ...new Set(services?.map(s => s.category) || [])];
 
   const filteredServices = services?.filter(service => {
-    const matchesSearch = service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    const matchesSearch = String(service.service_no).includes(searchQuery.replace(/^#/, '')) || service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          service.category.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'All' || service.category === selectedCategory;
     return matchesSearch && matchesCategory;
@@ -116,7 +116,7 @@ export default function Services() {
                     <div>
                       <span className="text-xs text-muted-foreground">{service.category}</span>
                       <h3 className="font-semibold mt-1 group-hover:text-primary transition-colors">
-                        {service.name}
+                        #{service.service_no} · {service.name}
                       </h3>
                     </div>
                     <span className={`px-2 py-1 rounded-full text-xs ${quality.color}`}>

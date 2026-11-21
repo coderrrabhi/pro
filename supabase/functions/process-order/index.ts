@@ -217,6 +217,7 @@ serve(async (req) => {
       formData.append('service', provider.providerServiceId)
       formData.append('link', order.link)
       formData.append('quantity', order.quantity.toString())
+      if (order.custom_comments) formData.append('comments', order.custom_comments)
 
       try {
         const controller = new AbortController()

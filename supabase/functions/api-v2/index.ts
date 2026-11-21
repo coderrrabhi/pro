@@ -63,11 +63,11 @@ Deno.serve(async (req) => {
       }
       case "services": {
         const { data, error } = await sb.from("services")
-          .select("api_service_id,name,category,price,min_quantity,max_quantity,refill,cancel_allowed,drip_feed_enabled")
+          .select("api_service_id,name,category,price,min_quantity,max_quantity,service_type,refill,cancel_allowed,drip_feed_enabled")
           .eq("is_active", true).order("category").order("api_service_id");
         if (error) return err("Services unavailable");
         return json((data ?? []).map((s) => ({
-          service: s.api_service_id, name: s.name, type: "Default", category: s.category,
+          service: s.api_service_id, name: s.name, type: s.service_type === "custom_comments" ? "Custom Comments" : "Default", category: s.category,
           rate: toInr(Number(s.price)), min: String(s.min_quantity), max: String(s.max_quantity),
           refill: isYes(s.refill), cancel: isYes(s.cancel_allowed), dripfeed: !!s.drip_feed_enabled,
         })));
@@ -77,20 +77,22 @@ Deno.serve(async (req) => {
         if (!sid) return err("Incorrect service ID");
         const link = validLink(b.link);
         if (!link) return err("Incorrect link");
-        const qty = parsePositiveInt(b.quantity);
-        if (!qty) return err("Incorrect quantity");
-        const { data: svc } = await sb.from("services").select("id,name,price,min_quantity,max_quantity").eq("api_service_id", sid).eq("is_active", true).maybeSingle();
+                const { data: svc } = await sb.from("services").select("id,name,price,min_quantity,max_quantity,service_type").eq("api_service_id", sid).eq("is_active", true).maybeSingle();
         if (!svc) return err("Incorrect service ID");
+        const lines=(b.comments || '').split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+        const qty=svc.service_type==='custom_comments' ? lines.length : parsePositiveInt(b.quantity);
+        if(!qty || (svc.service_type==='custom_comments' && (String(b.comments).length>100000 || lines.some(v=>v.length>1000)))) return err('Incorrect quantity or comments');
         if (qty < svc.min_quantity || qty > svc.max_quantity) return err(`Quantity must be between ${svc.min_quantity} and ${svc.max_quantity}`);
         const charge = orderCharge(Number(svc.price), qty);
         const { data: res, error } = await sb.rpc("api_place_order", { p_user_id: userId, p_service_id: svc.id, p_link: link, p_quantity: qty, p_price: charge, p_description: `API Order - ${svc.name}` });
         if (error) return err("Order could not be created");
         if (res?.error) return err(res.error);
+        if(svc.service_type==='custom_comments') { const {error:commentsError}=await sb.from('orders').update({custom_comments:lines.join('\n')}).eq('id',res.order_id); if(commentsError) { await sb.from('orders').update({status:'failed',error_message:'Could not save custom comments'}).eq('id',res.order_id); await sb.rpc('refund_order_remains',{p_order_id:res.order_id}); return err('Could not save comments'); } }
         const dispatch = fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/process-order`, {
           method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
           body: JSON.stringify({ order_id: res.order_id }),
         }).catch((e) => console.error("dispatch", e?.message));
-        const er = (globalThis as any).EdgeRuntime; if (er?.waitUntil) er.waitUntil(dispatch);
+        await dispatch;
         return json({ order: res.order_number });
       }
       case "status": {

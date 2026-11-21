@@ -13,8 +13,8 @@ const API_URL = 'https://organicsmm.pro/api/v2';
 
 const ACTIONS: { action: string; params: string; example: string; response: string }[] = [
   { action: 'services', params: 'key, action', example: 'key=YOUR_KEY&action=services',
-    response: '[{"service":1,"name":"Instagram Views","type":"Default","category":"Instagram Views","rate":"12.00","min":"100","max":"100000","refill":false,"cancel":false}]' },
-  { action: 'add', params: 'key, action, service, link, quantity', example: 'key=YOUR_KEY&action=add&service=1&link=https://instagram.com/p/xyz&quantity=1000',
+    response: '[{"service":1001,"name":"Instagram Views","type":"Default","category":"Instagram Views","rate":"12.00","min":"100","max":"100000","refill":false,"cancel":false}]' },
+  { action: 'add', params: 'key, action, service, link, quantity (or comments: one per line for Custom Comments)', example: 'key=YOUR_KEY&action=add&service=1001&link=https://instagram.com/p/xyz&quantity=1000',
     response: '{"order":23501}' },
   { action: 'status', params: 'key, action, order', example: 'key=YOUR_KEY&action=status&order=23501',
     response: '{"charge":"12.00","start_count":"3572","status":"Partial","remains":"157","currency":"INR"}' },

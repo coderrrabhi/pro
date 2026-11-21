@@ -13,8 +13,7 @@ export async function singleOrderAction(body: Record<string, unknown>) {
 }
 export function useSingleOrderServices() {
   return useQuery({ queryKey: ['single-order-services'], queryFn: async () => {
-    const { data, error } = await supabase.from('single_order_services').select('*').eq('is_active', true).order('category');
-    if (error) throw error;
-    return data as SingleService[];
+    const data = await singleOrderAction({ action: 'list' });
+    return data.services as SingleService[];
   }, staleTime: 30000, refetchOnMount: 'always', refetchOnWindowFocus: true });
 }

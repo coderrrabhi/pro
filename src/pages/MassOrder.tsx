@@ -133,7 +133,7 @@ export default function MassOrder() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("engagement_bundles")
-        .select(`*, items:bundle_items(*, service:services(id, name, price, min_quantity))`)
+        .select(`*, items:bundle_items(*, service:user_services(id, name, price, min_quantity))`)
         .eq("is_active", true)
         .order("sort_order");
       if (error) throw error;

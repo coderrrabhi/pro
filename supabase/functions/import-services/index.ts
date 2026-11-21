@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { detectService } from '../_shared/service-classification.ts'
 import { sellingRate } from '../_shared/pricing.ts'
 
 const corsHeaders = {
@@ -72,6 +73,8 @@ function transformService(s: ProviderService, provider_id: string, markup_percen
   }
 
   return {
+    platform: detectService(s.name + ' ' + (s.category || '')).platform,
+    service_type: /custom[ _]?comments/i.test(s.type) ? 'custom_comments' : 'default',
     provider_id,
     provider_service_id: s.service.toString(),
     name: s.name,
@@ -358,8 +361,8 @@ serve(async (req) => {
     }
 
     // ACTION: IMPORT - Import specific services by ID
-    if (action === 'import') {
-      if (!service_ids || service_ids.length === 0) {
+    if (action === 'import' || action === 'import_all') {
+      if (action !== 'import_all' && (!service_ids || service_ids.length === 0)) {
         return new Response(JSON.stringify({ error: 'No services selected' }), {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -369,7 +372,7 @@ serve(async (req) => {
       // Filter to only selected services (normalize both sides to strings)
       const wantedIds = new Set((service_ids as unknown[]).map((x) => String(x).trim()))
       const selectedServices = servicesData.filter((s: any) =>
-        wantedIds.has(String(s.service).trim())
+        action === 'import_all' || wantedIds.has(String(s.service).trim())
       )
 
       if (selectedServices.length === 0) {
@@ -399,7 +402,7 @@ serve(async (req) => {
         if (existing) {
           const { error } = await supabase
             .from('services')
-            .update(service)
+            .update({ provider_rate: service.provider_rate, min_quantity: service.min_quantity, max_quantity: service.max_quantity, is_active: service.is_active })
             .eq('id', existing.id)
 
           if (error) {
@@ -468,37 +471,6 @@ serve(async (req) => {
         updated,
         total: servicesToInsert.length,
         errors: errors.length > 0 ? errors : undefined
-      }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      })
-    }
-
-    // ACTION: IMPORT_ALL - Import all services (bulk)
-    if (action === 'import_all') {
-      // Delete existing services from this provider
-      await supabase.from('services').delete().eq('provider_id', provider_id)
-
-      const servicesToInsert = servicesData.map(s =>
-        transformService(s, provider_id, markup_percent)
-      )
-
-      // Batch insert
-      const BATCH_SIZE = 500
-      let imported = 0
-
-      for (let i = 0; i < servicesToInsert.length; i += BATCH_SIZE) {
-        const batch = servicesToInsert.slice(i, i + BATCH_SIZE)
-        const { error } = await supabase.from('services').insert(batch)
-
-        if (!error) {
-          imported += batch.length
-        }
-      }
-
-      return new Response(JSON.stringify({
-        success: true,
-        imported,
-        total: servicesToInsert.length
       }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       })

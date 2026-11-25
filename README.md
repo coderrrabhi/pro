@@ -1,96 +1,55 @@
-# NEW PANNEL
+# OrganicSMM
 
-Mera GitHub repo connect ho chuka hai. Ye ek full SMM platform hai — "Organic SMM Pro". Isme sab kuch already coded hai. Mujhe bas ensure karna hai ki:
+OrganicSMM is a social media marketing (SMM) panel focused on organic-looking, naturally paced delivery for Instagram and other platforms.
 
-Lovable Cloud (Supabase) Setup — Database tables, RLS policies, Edge Functions sab deploy ho jayein exactly jaisa code me hai.
+## Features
 
-Database Migration — Ye tables create karo agar nahi hain:
+- User dashboard with wallet, deposits and full order history
+- Service catalogue with categories, pricing and per-service limits
+- Single, mass and scheduled (drip-feed) ordering
+- Automatic order status sync and refill handling
+- Admin panel for services, users, payments, settings and support
+- Crypto and UPI payment gateway integration with server-side verification
+- Reseller-friendly REST API (v2 compatible)
+- Responsive, mobile-first interface
 
-profiles, wallets, transactions, user_roles (enum: admin/moderator/user)
+## Tech stack
 
-services, providers, provider_accounts, service_provider_mapping
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS
+- **Backend:** PostgreSQL, PostgREST, GoTrue auth, Deno edge functions (Docker Compose)
+- **Hosting:** Nginx reverse proxy behind Cloudflare
 
-engagement_bundles, bundle_items
+## Project structure
 
-engagement_orders, engagement_order_items, organic_run_schedule
-
-orders, subscriptions, subscription_requests
-
-support_tickets, chat_conversations, chat_messages
-
-platform_settings (maintenance_mode, global_markup_percent)
-
-deposits table if needed
-
-RLS Policies — Users apna data dekh sakein, admins sab dekh sakein. has_role() security definer function use karo.
-
-Edge Functions Deploy — Ye sab deploy karo:
-
-process-order, process-engagement-order, execute-organic-runs, execute-all-runs
-
-check-order-status, cancel-order, import-services
-
-verify-usdt-deposit, get-exchange-rates
-
-check-subscription-expiry, send-telegram-notification
-
-auto-verify-signup, public-api
-
-Storage Bucket — deposit-screenshots bucket create karo (public).
-
-Auth Setup — Email/password auth enable karo. Auto-confirm OFF rakho.
-
-Database Functions — has_role(), get_user_role(), get_admin_dashboard_stats(), get_admin_users_summary() create karo.
-
-Triggers — Profile auto-create on signup, wallet auto-create on signup.
-
-Realtime — Enable realtime for: organic_run_schedule, engagement_order_items, orders, chat_messages
-
-Platform Settings — Insert default row: maintenance_mode=false, global_markup_percent=0
-
-Sab kuch code me already hai — bas database aur cloud infrastructure setup karna hai. Code me koi change MAT karo. Sirf backend setup karo.
-
-Step 2: Agar koi error aaye to ye paste karo:
-
-Build errors fix karo. Code me jo bhi import errors, type errors ya missing dependencies hain wo resolve karo. Features ya UI change MAT karo — sirf errors fix karo.
-
-Step 3: Admin user setup:
-
-Mera account admin banao. user_roles table me meri user_id ke saath role='admin' insert karo. Pehle meri user_id profiles table se nikal lo.
-
-Important Notes:
-
-GitHub repo: https://github.com/xbhishekh/organicsmm
-
-Brand: Organic SMM Pro
-
-Color: Orange + White theme
-
-Logo already codebase me hai: src/assets/logo.jpg
-
-Favicon: public/favicon.ico (already set)
-
-All features: Engagement orders, Organic delivery, Multi-provider rotation, Wallet, Subscriptions, Live Chat, Admin Panel
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://whopxbot.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/09c93b64-47c3-4f88-9897-bf2db15f9438).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```text
+src/        React web application
+supabase/   database migrations and edge functions
+public/     static assets
 ```
+
+## Getting started
+
+```bash
+# install dependencies
+npm ci
+
+# start local development server
+npm run dev
+
+# production build
+npm run build
+```
+
+Create a local `.env` file with your own configuration values before running.
+Environment files, keys and customer data are never committed to this repository.
+
+## Security
+
+- All secrets are supplied through environment variables only
+- Payments are credited only after verification with the payment provider
+- Database access is protected by row-level security policies
+
+## License
+
+Proprietary. All rights reserved. This source is published for reference and
+may not be copied, redistributed or resold without written permission from the owner.

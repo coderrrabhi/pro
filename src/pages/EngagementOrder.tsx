@@ -209,7 +209,8 @@ export default function EngagementOrder() {
         `)
         .eq('platform', platform)
         .eq('is_active', true)
-        .order('sort_order');
+        .order('sort_order')
+        .order('created_at');
       if (error) throw error;
       return data as (EngagementBundle & { items: (BundleItem & { service: any })[] })[];
     },

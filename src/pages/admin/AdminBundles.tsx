@@ -240,6 +240,25 @@ export default function AdminBundles() {
     },
   });
 
+  // Make a bundle the platform's primary (first) bundle
+  const makePrimaryMutation = useMutation({
+    mutationFn: async ({ id, platform }: { id: string; platform: string }) => {
+      const peers = (bundles || []).filter((b: any) => b.platform === platform);
+      const minOrder = Math.min(0, ...peers.map((b: any) => Number(b.sort_order) || 0));
+      const { error } = await supabase
+        .from('engagement_bundles')
+        .update({ sort_order: minOrder - 1, is_active: true })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-bundles'] });
+      queryClient.invalidateQueries({ queryKey: ['bundles'] });
+      toast({ title: 'Primary bundle updated', description: 'Users will see this bundle first by default.' });
+    },
+    onError: (e: any) => toast({ title: 'Could not set primary', description: e?.message, variant: 'destructive' }),
+  });
+
   // Delete bundle
   const deleteBundleMutation = useMutation({
     mutationFn: async (id: string) => {
@@ -582,6 +601,9 @@ export default function AdminBundles() {
                     toggleAiOrganicMutation.mutate({ id: bundle.id, ai_organic_enabled })
                   }
                   onDelete={() => setDeleteBundle(bundle.id)}
+                  isPrimary={filteredBundles.find((b: any) => b.is_active)?.id === bundle.id}
+                  onMakePrimary={() => makePrimaryMutation.mutate({ id: bundle.id, platform: bundle.platform })}
+                  makingPrimary={makePrimaryMutation.isPending}
                   onAddItem={(data) =>
                     addItemMutation.mutate({ ...data, bundle_id: bundle.id })
                   }
@@ -713,7 +735,13 @@ function BundleCard({
   onUpdateRatio,
   onUpdatePricePerK,
   onSaveLimits,
+  isPrimary,
+  onMakePrimary,
+  makingPrimary,
 }: {
+  isPrimary: boolean;
+  onMakePrimary: () => void;
+  makingPrimary: boolean;
   bundle: any;
   services: any[];
   mappedServices: any[];
@@ -757,13 +785,21 @@ function BundleCard({
               <Package className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <CardTitle className="text-lg">{bundle.name}</CardTitle>
+              <CardTitle className="text-lg flex items-center gap-2">
+                {bundle.name}
+                {isPrimary && <Badge className="bg-primary text-primary-foreground">Primary</Badge>}
+              </CardTitle>
               <p className="text-xs text-muted-foreground">
                 {bundle.description || 'No description'}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-3">
+            {!isPrimary && (
+              <Button variant="outline" size="sm" onClick={onMakePrimary} disabled={makingPrimary}>
+                Make Primary
+              </Button>
+            )}
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Active</span>
               <Switch

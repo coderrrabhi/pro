@@ -37,6 +37,8 @@ interface EngagementTypeCardProps {
   baseQuantity: number;
   onChange: (config: EngagementConfig) => void;
   minQuantity?: number;
+  orderMinQuantity?: number;
+  maxQuantity?: number;
   customCurvePoints?: ControlPoint[];
   pricePerK?: number; // Price per 1000 units for accurate price recalculation
 }
@@ -70,6 +72,8 @@ export function EngagementTypeCard({
   baseQuantity,
   onChange,
   minQuantity,
+  orderMinQuantity,
+  maxQuantity,
   customCurvePoints,
   pricePerK = 0,
 }: EngagementTypeCardProps) {
@@ -104,7 +108,8 @@ export function EngagementTypeCard({
 
   // Get provider limits
   const providerMin = minQuantity ?? PROVIDER_MINIMUMS[type] ?? 10;
-  const providerMax = PROVIDER_MAXIMUMS[type] || 1000000;
+  const quantityMin = orderMinQuantity ?? providerMin;
+  const providerMax = maxQuantity ?? PROVIDER_MAXIMUMS[type] ?? 1000000;
 
   // Use per-type settings or defaults
   const timeLimitHours = config.timeLimitHours ?? DEFAULT_ORGANIC_SETTINGS.timeLimitHours;
@@ -298,7 +303,7 @@ export function EngagementTypeCard({
   };
 
   // Validation
-  const isBelowMin = config.enabled && config.quantity < providerMin;
+  const isBelowMin = config.enabled && config.quantity < quantityMin;
   const isAboveMax = config.enabled && config.quantity > providerMax;
   const hasError = isBelowMin || isAboveMax;
 
@@ -382,10 +387,10 @@ export function EngagementTypeCard({
         {/* Quantity Limits - compact */}
         {config.enabled && (
           <div className="mt-1 text-[10px] text-muted-foreground">
-            <span>Min: {providerMin.toLocaleString()} • Max: {providerMax.toLocaleString()}</span>
+            <span>Min: {quantityMin.toLocaleString()} • Max: {providerMax.toLocaleString()}</span>
             {hasError && (
               <span className="ml-2 text-foreground font-bold">
-                ⚠ {isBelowMin && `Min ${providerMin}`}{isAboveMax && `Max ${providerMax.toLocaleString()}`}
+                ⚠ {isBelowMin && `Min ${quantityMin}`}{isAboveMax && `Max ${providerMax.toLocaleString()}`}
               </span>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { resolveBundleLimits, quantityLimitError } from '@/lib/bundle-quantity-limits';
 import { useState, useMemo, useEffect, useCallback, memo, lazy, Suspense } from "react";
 import logo from "@/assets/logo.png";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
@@ -290,7 +291,7 @@ export default function EngagementOrder() {
       retweets: ['retweet'],
     };
 
-    const prices: Record<string, { pricePerK: number; serviceId: string | null; minQuantity: number }> = {};
+    const prices: Record<string, { pricePerK: number; serviceId: string | null; minQuantity: number; orderMinQuantity: number; maxQuantity: number }> = {};
     bundle.items.forEach(item => {
       const keywords = typeKeywords[item.engagement_type] || [item.engagement_type];
       const platName = platform.toLowerCase();
@@ -317,6 +318,8 @@ export default function EngagementOrder() {
           pricePerK: adminPricePerK ?? item.service.price,
           serviceId: item.service.id,
           minQuantity: lowestMatchedMin ?? item.service.min_quantity,
+          orderMinQuantity: resolveBundleLimits(item, item.service).min,
+          maxQuantity: resolveBundleLimits(item, item.service).max,
         };
         return;
       }
@@ -334,6 +337,8 @@ export default function EngagementOrder() {
             pricePerK: adminPricePerK ?? match.price,
             serviceId: match.id,
             minQuantity: Number.isFinite(lowestMin) ? lowestMin : match.min_quantity,
+            orderMinQuantity: resolveBundleLimits(item, match).min,
+            maxQuantity: resolveBundleLimits(item, match).max,
           };
           return;
         }
@@ -345,6 +350,8 @@ export default function EngagementOrder() {
           pricePerK: adminPricePerK ?? item.service.price,
           serviceId: item.service.id,
           minQuantity: lowestMatchedMin ?? item.service.min_quantity,
+          orderMinQuantity: resolveBundleLimits(item, item.service).min,
+          maxQuantity: resolveBundleLimits(item, item.service).max,
         };
       }
     });
@@ -393,6 +400,8 @@ export default function EngagementOrder() {
             : prev[type]?.price ?? 0,
           serviceId: serviceData?.serviceId ?? prev[type]?.serviceId ?? null,
           minQuantity: serviceData?.minQuantity ?? prev[type]?.minQuantity,
+          orderMinQuantity: serviceData?.orderMinQuantity,
+          maxQuantity: serviceData?.maxQuantity,
           // Per-type organic settings
           timeLimitHours: prev[type]?.timeLimitHours ?? globalHours ?? DEFAULT_ORGANIC_SETTINGS.timeLimitHours,
           variancePercent: prev[type]?.variancePercent ?? DEFAULT_ORGANIC_SETTINGS.variancePercent,
@@ -556,22 +565,10 @@ export default function EngagementOrder() {
         throw new Error('Invalid order total. Please select engagement types.');
       }
 
-      // Prevent non-2xx failures from provider min-quantity rules
-      const belowMin = Object.entries(engagements)
-        .filter(([_, config]) => config.enabled)
-        .filter(([_, config]) => (config.minQuantity ?? 0) > 0)
-        .filter(([_, config]) => config.quantity < (config.minQuantity ?? 0))
-        .map(([type, config]) => ({
-          type,
-          quantity: config.quantity,
-          min: config.minQuantity as number,
-        }));
-
-      if (belowMin.length > 0) {
-        const first = belowMin[0];
-        throw new Error(
-          `${first.type} quantity ${first.quantity} is below minimum ${first.min}. Increase Base Quantity or edit that type.`
-        );
+      for (const [type, config] of Object.entries(engagements)) {
+        if (!config.enabled) continue;
+        const error = quantityLimitError(config.quantity, { min: config.orderMinQuantity ?? config.minQuantity ?? 1, max: config.maxQuantity ?? 1000000 });
+        if (error) throw new Error(`${type}: ${error}`);
       }
 
       const bundle = selectedBundle;
@@ -975,6 +972,8 @@ export default function EngagementOrder() {
                   baseQuantity={baseQuantity}
                   onChange={(config) => handleEngagementChange(type, config)}
                   minQuantity={engagements[type]?.minQuantity}
+                  orderMinQuantity={engagements[type]?.orderMinQuantity}
+                  maxQuantity={engagements[type]?.maxQuantity}
                   customCurvePoints={drawModeState.isEnabled ? drawModeState.points[type] : undefined}
                   pricePerK={servicePrices[type]?.pricePerK}
                 />

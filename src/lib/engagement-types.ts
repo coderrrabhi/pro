@@ -26,6 +26,8 @@ export interface BundleItem {
   default_drip_interval_unit: 'minutes' | 'hours';
   sort_order: number;
   price_per_k?: number | null;
+  min_quantity?: number | null;
+  max_quantity?: number | null;
   created_at: string;
   service?: {
     id: string;
@@ -110,6 +112,8 @@ export interface EngagementConfig {
   quantity: number;
   price: number;
   serviceId: string | null;
+  orderMinQuantity?: number;
+  maxQuantity?: number;
   minQuantity?: number;        // Actual service minimum from provider
   // Per-type organic settings (optional - defaults will be used if not set)
   timeLimitHours: number;      // 0 = Auto, >0 = specific hours (actual value for backend)

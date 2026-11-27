@@ -71,6 +71,7 @@ import {
 } from 'lucide-react';
 import { Link, Navigate } from 'react-router-dom';
 import { Slider } from '@/components/ui/slider';
+import { parseOptionalLimit, resolveBundleLimits, validateBundleLimits } from '@/lib/bundle-quantity-limits';
 import {
   PLATFORM_CONFIG,
   DEFAULT_RATIOS,
@@ -111,7 +112,7 @@ export default function AdminBundles() {
           *,
           items:bundle_items(
             *,
-            service:services(id, name, price, min_quantity, provider_id, provider_service_id)
+            service:services(id, name, price, min_quantity, max_quantity, provider_id, provider_service_id)
           )
         `
         )
@@ -346,6 +347,20 @@ export default function AdminBundles() {
     onError: (e: any) => toast({ title: 'Failed', description: e?.message, variant: 'destructive' }),
   });
 
+  const updateLimitsMutation = useMutation({
+    mutationFn: async ({ id, min_quantity, max_quantity }: { id: string; min_quantity: number | null; max_quantity: number | null }) => {
+      const { error } = await supabase.from('bundle_items').update({ min_quantity, max_quantity }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      for (const key of ['admin-bundles', 'bundles', 'all-bundles-with-items', 'mass-order-bundles-all']) {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      }
+      toast({ title: 'Quantity limits saved' });
+    },
+    onError: (error: Error) => toast({ title: 'Limits not saved', description: error.message, variant: 'destructive' }),
+  });
+
   // Toggle custom ratios mode
   const toggleCustomRatiosMutation = useMutation({
     mutationFn: async ({
@@ -577,6 +592,7 @@ export default function AdminBundles() {
                   onUpdateRatio={(id, ratio_percent) =>
                     updateItemRatioMutation.mutate({ id, ratio_percent })
                   }
+                  onSaveLimits={(id, min_quantity, max_quantity) => updateLimitsMutation.mutateAsync({ id, min_quantity, max_quantity })}
                   onUpdatePricePerK={(id, price_per_k) =>
                     updatePricePerKMutation.mutate({ id, price_per_k })
                   }
@@ -696,6 +712,7 @@ function BundleCard({
   onUpdateItem,
   onUpdateRatio,
   onUpdatePricePerK,
+  onSaveLimits,
 }: {
   bundle: any;
   services: any[];
@@ -713,6 +730,7 @@ function BundleCard({
   onDeleteItem: (id: string) => void;
   onUpdateItem: (id: string, service_id: string | null) => void;
   onUpdateRatio: (id: string, ratio_percent: number) => void;
+  onSaveLimits: (id: string, min: number | null, max: number | null) => Promise<unknown>;
   onUpdatePricePerK: (id: string, price_per_k: number | null) => void;
 }) {
   const [editingPrices, setEditingPrices] = useState<Record<string, string>>({});
@@ -1073,6 +1091,12 @@ function BundleCard({
                     </div>
                   );
                 })()}
+                <BundleLimitFields
+                  key={`${item.id}-${item.min_quantity}-${item.max_quantity}-${item.service_id}`}
+                  item={item}
+                  service={services.find(s => s.id === item.service_id) ?? null}
+                  onSave={onSaveLimits}
+                />
               </div>
             );
           })}
@@ -1575,5 +1599,53 @@ function ServiceProviderPreview({
         </div>
       </HoverCardContent>
     </HoverCard>
+  );
+}
+
+
+function BundleLimitFields({ item, service, onSave }: {
+  item: { id: string; engagement_type: string; min_quantity?: number | null; max_quantity?: number | null };
+  service: { min_quantity?: number | null; max_quantity?: number | null } | null;
+  onSave: (id: string, min: number | null, max: number | null) => Promise<unknown>;
+}) {
+  const [min, setMin] = useState(String(item.min_quantity ?? ''));
+  const [max, setMax] = useState(String(item.max_quantity ?? ''));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const defaults = resolveBundleLimits({}, service);
+  const save = async () => {
+    try {
+      const minValue = parseOptionalLimit(min);
+      const maxValue = parseOptionalLimit(max);
+      validateBundleLimits(resolveBundleLimits({ min_quantity: minValue, max_quantity: maxValue }, service));
+      setSaving(true); setError('');
+      await onSave(item.id, minValue, maxValue);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to save limits.');
+    } finally { setSaving(false); }
+  };
+  return (
+    <div className="space-y-2 pl-0 sm:pl-12" data-bundle-limits={item.engagement_type}>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1">
+          <Label htmlFor={`min-${item.id}`} className="text-xs">Minimum (optional)</Label>
+          <Input id={`min-${item.id}`} type="number" inputMode="numeric" min={1} step={1}
+            placeholder="Default" value={min} onChange={e => setMin(e.target.value)}
+            className="h-9 border-2 border-border bg-background text-foreground" />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor={`max-${item.id}`} className="text-xs">Maximum (optional)</Label>
+          <Input id={`max-${item.id}`} type="number" inputMode="numeric" min={1} step={1}
+            placeholder="Default" value={max} onChange={e => setMax(e.target.value)}
+            className="h-9 border-2 border-border bg-background text-foreground" />
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save limits'}</Button>
+        <span className="text-xs text-muted-foreground">Blank = service default · Total quantity</span>
+      </div>
+      <p className="text-xs text-muted-foreground">Service default: {defaults.min.toLocaleString()}–{defaults.max.toLocaleString()}</p>
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+    </div>
   );
 }

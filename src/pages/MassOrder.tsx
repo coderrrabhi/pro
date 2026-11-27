@@ -1,3 +1,4 @@
+import { resolveBundleLimits, quantityLimitError } from '@/lib/bundle-quantity-limits';
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -133,7 +134,7 @@ export default function MassOrder() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("engagement_bundles")
-        .select(`*, items:bundle_items(*, service:user_services(id, name, price, min_quantity))`)
+        .select(`*, items:bundle_items(*, service:user_services(id, name, price, min_quantity, max_quantity))`)
         .eq("is_active", true)
         .order("sort_order");
       if (error) throw error;
@@ -155,14 +156,15 @@ export default function MassOrder() {
   );
 
   const serviceMap = useMemo(() => {
-    const m: Record<string, { serviceId: string | null; pricePerK: number; minQty: number }> = {};
+    const m: Record<string, { serviceId: string | null; pricePerK: number; minQty: number; maxQty: number }> = {};
     bundle?.items?.forEach((it: any) => {
       const pricePerK = it.price_per_k != null && Number(it.price_per_k) > 0
         ? Number(it.price_per_k) : (it.service?.price ?? 0);
       m[it.engagement_type] = {
         serviceId: it.service?.id ?? it.service_id ?? null,
         pricePerK,
-        minQty: it.service?.min_quantity ?? 0,
+        minQty: resolveBundleLimits(it, it.service).min,
+        maxQty: resolveBundleLimits(it, it.service).max,
       };
     });
     return m;
@@ -251,6 +253,16 @@ export default function MassOrder() {
     if (baseQty <= 0) list.push("Base quantity invalid.");
     if (timeframe === "custom" && !customDate) list.push("Select a custom deadline date.");
     if (bundle && !serviceMap["views"]) list.push(`This bundle has no "views" service.`);
+    cards.forEach((card, index) => {
+      for (const type of ['views', ...METRIC_KEYS]) {
+        if (type !== 'views' && !card.metrics[type as MetricKey]?.enabled) continue;
+        const service = serviceMap[type];
+        if (!service) continue;
+        const qty = type === 'views' ? card.baseQty : card.metrics[type as MetricKey].qty;
+        const error = quantityLimitError(qty, { min: service.minQty, max: service.maxQty });
+        if (error) list.push(`Link ${index + 1}, ${type}: ${error}`);
+      }
+    });
     if (wallet && wallet.balance < totalCost) list.push(`Insufficient balance. Need ${formatPrice(totalCost)}, have ${formatPrice(wallet.balance)}.`);
     return list;
   }, [bundle, cards, parsedLinks, linkValidity, validLinks, baseQty, timeframe, customDate, serviceMap, wallet, totalCost, formatPrice]);
@@ -527,6 +539,12 @@ export default function MassOrder() {
                     ))}
                   </SelectContent>
                 </Select>
+
+                {bundle && <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  {Object.entries(serviceMap).map(([type, service]) => (
+                    <span key={type}>{type}: {service.minQty.toLocaleString()}–{service.maxQty.toLocaleString()}</span>
+                  ))}
+                </div>}
 
                 <div>
                   <Label className="text-xs uppercase tracking-wide text-muted-foreground">

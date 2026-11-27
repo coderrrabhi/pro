@@ -63,6 +63,8 @@ export type Database = {
           engagement_type: string
           id: string
           is_base: boolean | null
+          min_quantity: number | null
+          max_quantity: number | null
           price_per_k: number | null
           ratio_percent: number | null
           service_id: string | null
@@ -77,6 +79,8 @@ export type Database = {
           engagement_type: string
           id?: string
           is_base?: boolean | null
+          min_quantity?: number | null
+          max_quantity?: number | null
           price_per_k?: number | null
           ratio_percent?: number | null
           service_id?: string | null
@@ -91,6 +95,8 @@ export type Database = {
           engagement_type?: string
           id?: string
           is_base?: boolean | null
+          min_quantity?: number | null
+          max_quantity?: number | null
           price_per_k?: number | null
           ratio_percent?: number | null
           service_id?: string | null

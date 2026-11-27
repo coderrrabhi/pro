@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { PlatformSelector } from "@/components/engagement/PlatformSelector";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { QuantitySelector } from "@/components/engagement/QuantitySelector";
 import { EngagementTypeCard } from "@/components/engagement/EngagementTypeCard";
 import { AIEngagementChat } from "@/components/engagement/AIEngagementChat";
@@ -45,7 +46,7 @@ import {
   curveToSchedule,
   calculateQuantitiesFromCurve,
 } from "@/lib/curve-to-schedule";
-import { Loader2, Rocket, Link as LinkIcon, Wallet, RefreshCw, Brain, Percent, Eye, EyeOff, Zap, ArrowRight } from "lucide-react";
+import { Package, Loader2, Rocket, Link as LinkIcon, Wallet, RefreshCw, Brain, Percent, Eye, EyeOff, Zap, ArrowRight } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useDebounce } from "@/hooks/useDebounce";
 import { FullOrganicConfig } from "@/lib/organic-algorithm";
@@ -217,11 +218,13 @@ export default function EngagementOrder() {
     refetchOnWindowFocus: false,
     refetchOnMount: false,
   });
+  const [selectedBundleId, setSelectedBundleId] = useState<string | null>(null);
+  const selectedBundle = useMemo(() => (bundles || []).find(b => b.id === selectedBundleId) ?? bundles?.[0], [bundles, selectedBundleId]);
 
   // Get active engagement types from bundle
   const activeEngagementTypes = useMemo<EngagementType[]>(() => {
     if (!bundles || bundles.length === 0) return [];
-    const bundle = bundles[0];
+    const bundle = selectedBundle;
     if (!bundle?.items) return [];
     // Return unique engagement types sorted by preferred order
     const types = bundle.items
@@ -238,7 +241,7 @@ export default function EngagementOrder() {
     };
 
     return uniqueTypes.sort((a, b) => (PREFERRED_ORDER[a] || 99) - (PREFERRED_ORDER[b] || 99));
-  }, [bundles]);
+  }, [bundles, selectedBundle]);
 
   // Base per-type quantities (used as "100%" reference for draw-mode scaling)
   // Use debounced value for expensive calculations
@@ -270,7 +273,7 @@ export default function EngagementOrder() {
   // Get service prices from bundle — with auto-match fallback for unlinked items
   const servicePrices = useMemo(() => {
     if (!bundles || bundles.length === 0) return {};
-    const bundle = bundles[0];
+    const bundle = selectedBundle;
     if (!bundle?.items) return {};
 
     // Keywords to match engagement types in service names
@@ -346,14 +349,14 @@ export default function EngagementOrder() {
       }
     });
     return prices;
-  }, [bundles, allServices, platform, rates]);
+  }, [bundles, selectedBundle, allServices, platform, rates]);
 
   // Update engagement configs when bundle or base quantity changes
   // Use debounced value to prevent excessive recalculations
   useEffect(() => {
     if (!bundles || bundles.length === 0) return;
 
-    const bundle = bundles[0];
+    const bundle = selectedBundle;
     if (!bundle?.items) return;
 
     // Get all engagement types from bundle items
@@ -398,7 +401,7 @@ export default function EngagementOrder() {
       });
       return updated;
     });
-  }, [debouncedBaseQuantity, bundles, servicePrices, userSavedRatios, isAutoRatios]);
+  }, [debouncedBaseQuantity, bundles, selectedBundle, servicePrices, userSavedRatios, isAutoRatios]);
 
   // Refill mode: after engagements populate, enable only the requested type(s)
   const [refillApplied, setRefillApplied] = useState(false);
@@ -571,7 +574,7 @@ export default function EngagementOrder() {
         );
       }
 
-      const bundle = bundles?.[0];
+      const bundle = selectedBundle;
 
       // Call edge function to process engagement order with per-type organic settings
       const { data, error } = await supabase.functions.invoke('process-engagement-order', {
@@ -887,6 +890,23 @@ export default function EngagementOrder() {
             />
           </CardContent>
         </Card>
+
+        <div className="flex min-w-0 items-center gap-2 px-1">
+          <Package className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <Label htmlFor="engagement-bundle" className="shrink-0 text-xs">Bundle</Label>
+          <Select value={selectedBundle?.id || ''} onValueChange={setSelectedBundleId} disabled={bundlesLoading || !bundles?.length}>
+            <SelectTrigger id="engagement-bundle" className="h-9 min-w-0 flex-1 rounded-lg text-xs [&>span]:min-w-0 [&>span]:truncate">
+              <SelectValue placeholder={bundlesLoading ? 'Loading bundles…' : 'Choose bundle'} />
+            </SelectTrigger>
+            <SelectContent className="max-w-[calc(100vw-2rem)]">
+              {(bundles || []).map((bundle, index) => (
+                <SelectItem key={bundle.id} value={bundle.id} className="text-xs [&>span:last-child]:whitespace-normal [&>span:last-child]:break-words">
+                  {bundle.name}{index === 0 ? ' · Primary' : ''}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
         {/* Link Input */}
         <Card className="glass-card border-2 border-border">

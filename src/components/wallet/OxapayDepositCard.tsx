@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Bitcoin, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useCurrency } from '@/hooks/useCurrency';
+import { BitcoinMark, CryptoCoinsRow, BrandTile } from './BrandIcons';
 
 const QUICK_AMOUNTS = [500, 1000, 5000, 10000];
 const MIN_AMOUNT = 100;
@@ -86,19 +87,22 @@ export default function OxapayDepositCard() {
     <div className="relative rounded-2xl bg-gradient-to-br from-white/[0.06] to-white/[0.02] border border-white/10 p-6 backdrop-blur-md shadow-[0_20px_60px_-20px_rgba(124,58,237,0.2)]">
       <div className="relative flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center">
-            <Bitcoin className="w-4 h-4 text-white" />
-          </div>
+          <BrandTile className="h-10 w-10">
+            <BitcoinMark className="h-5 w-5" />
+          </BrandTile>
           <div>
             <h3 className="text-[15px] font-semibold text-white leading-tight">Pay with Crypto</h3>
-            <p className="text-[11px] text-white/50 mt-0.5">USDT · BTC · LTC · TRX · ETH</p>
+            <p className="text-[11px] text-white/50 mt-0.5">USDT · BTC · ETH · LTC · TRX</p>
           </div>
         </div>
-        <div className="flex -space-x-1.5">
-          <div className="w-6 h-6 rounded-full bg-[#26a17b] border-2 border-[#030303] flex items-center justify-center text-[8px] font-bold text-white">T</div>
-          <div className="w-6 h-6 rounded-full bg-[#f7931a] border-2 border-[#030303] flex items-center justify-center text-[8px] font-bold text-white">B</div>
-          <div className="w-6 h-6 rounded-full bg-[#627eea] border-2 border-[#030303] flex items-center justify-center text-[8px] font-bold text-white">E</div>
-        </div>
+        <span className="px-2 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-300 text-[9px] font-semibold uppercase tracking-wider">
+          Crypto
+        </span>
+      </div>
+
+      {/* Real coin marks in their brand colours */}
+      <div className="relative mb-5">
+        <CryptoCoinsRow />
       </div>
 
       <div className="relative space-y-4">
@@ -150,7 +154,7 @@ export default function OxapayDepositCard() {
         >
           {loading ? (<><Loader2 className="w-4 h-4 animate-spin" /> <span>Opening OxaPay…</span></>)
             : polling ? (<><Loader2 className="w-4 h-4 animate-spin" /> <span>Verifying payment…</span></>)
-            : (<><Bitcoin className="w-4 h-4" /> <span>Pay ≈ ${usd} in Crypto</span></>)}
+            : (<><BitcoinMark className="h-4 w-4" /> <span>Pay ≈ ${usd} in Crypto</span></>)}
         </button>
 
         <div className="flex items-center justify-center gap-1.5 pt-1">

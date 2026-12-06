@@ -108,6 +108,19 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const accountId = String(body.account_id ?? '');
     const source = String(body.source ?? 'refresh');
+    // Zyla-call saving (2026-12-06): one search must cost 1 Zyla call, not 2,
+    // and repeats within a short window must cost 0.
+    //  - mode 'posts': skip the profile endpoint (posts list only = 1 call).
+    //    Used by Check (via instagram-poll) and My Posts, which only need
+    //    fresh media, not profile fields.
+    //  - mode 'full' (default): profile + posts = 2 calls. Used once per
+    //    link / auto-heal, when profile fields are actually needed.
+    //  - force: bypass the freshness cache (Check always forces, so it
+    //    still sees a brand-new post; everything else reuses fresh data).
+    const mode = body.mode === 'posts' ? 'posts' : 'full';
+    const postsOnly = mode === 'posts';
+    const force = body.force === true;
+    const CACHE_MS = 15 * 60 * 1000; // 15 minutes
     if (!accountId) {
       return new Response(JSON.stringify({ error: 'account_id required' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -147,6 +160,26 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Freshness cache: a recent successful refresh costs 0 Zyla calls.
+    // Covers the link-flow 8s retry and My Posts remounts, and also the
+    // "Zyla returns data null" case (e.g. private/new username) — retrying
+    // that every few seconds used to burn 2 calls for nothing each time.
+    if (!force && account.last_scraped_at) {
+      const ageMs = Date.now() - new Date(account.last_scraped_at).getTime();
+      if (ageMs >= 0 && ageMs < CACHE_MS) {
+        return new Response(JSON.stringify({
+          ok: true,
+          cached: true,
+          mode,
+          zyla_calls: 0,
+          account_id: account.id,
+          followers: account.followers ?? 0,
+          posts: account.posts_count ?? 0,
+          profile_ok: true,
+        }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+    }
+
     const logCall = async (
       scrape_type: 'posts' | 'profile',
       started: number,
@@ -171,18 +204,26 @@ Deno.serve(async (req) => {
     const started = Date.now();
     const uname = encodeURIComponent(account.username);
 
-    const [infoRes, postsRes] = await Promise.allSettled([
-      zylaFetch(zylaProfileUrl(uname)),
-      zylaFetch(zylaPostsUrl(uname)),
-    ]);
-
+    // Posts-only mode: exactly 1 Zyla call (posts list). The profile
+    // endpoint is never hit and never logged, so the dashboard count
+    // moves by 1, not 2.
     let profile: ReturnType<typeof normalizeProfile> = null;
-    if (infoRes.status === 'fulfilled') {
-      profile = normalizeProfile(infoRes.value);
-      await logCall('profile', started, true, profile ? 1 : 0, null);
+    let postsRes: PromiseSettledResult<any>;
+    if (postsOnly) {
+      [postsRes] = await Promise.allSettled([zylaFetch(zylaPostsUrl(uname))]);
     } else {
-      console.error('zyla_profile_fail', account.username, infoRes.reason?.message);
-      await logCall('profile', started, false, 0, String(infoRes.reason?.message ?? infoRes.reason));
+      const [infoRes, pRes] = await Promise.allSettled([
+        zylaFetch(zylaProfileUrl(uname)),
+        zylaFetch(zylaPostsUrl(uname)),
+      ]);
+      postsRes = pRes;
+      if (infoRes.status === 'fulfilled') {
+        profile = normalizeProfile(infoRes.value);
+        await logCall('profile', started, true, profile ? 1 : 0, null);
+      } else {
+        console.error('zyla_profile_fail', account.username, infoRes.reason?.message);
+        await logCall('profile', started, false, 0, String(infoRes.reason?.message ?? infoRes.reason));
+      }
     }
 
     const rawPosts: any[] = [];
@@ -246,15 +287,20 @@ Deno.serve(async (req) => {
       acctUpdate.is_private = !!profile.isPrivate;
       acctUpdate.status = 'active';
     }
-    if (acctUpdate.posts_count === undefined && normalized.length > 0) {
+    // In posts-only mode the fetched list is capped at 25, so it must NOT
+    // overwrite the real total posts_count from the profile.
+    if (!postsOnly && acctUpdate.posts_count === undefined && normalized.length > 0) {
       acctUpdate.posts_count = normalized.length;
     }
     await admin.from('instagram_accounts').update(acctUpdate).eq('id', account.id);
 
     return new Response(JSON.stringify({
       ok: true,
+      cached: false,
+      mode,
+      zyla_calls: postsOnly ? 1 : 2,
       account_id: account.id,
-      followers: profile?.followers ?? 0,
+      followers: profile?.followers ?? account.followers ?? 0,
       posts: normalized.length,
       profile_ok: !!profile,
     }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });

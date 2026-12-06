@@ -70,10 +70,13 @@ async function runPoll(runId: string, accountIds: string[] | null) {
     const firstEverScrape = known.size === 0;
 
     try {
+      // Check = posts only, forced fresh: exactly 1 Zyla call per account.
+      // The profile endpoint is skipped — profile fields already live in
+      // the DB and are not needed to detect a new post.
       const r = await fetch(`${SUPABASE_URL}/functions/v1/instagram-refresh-media`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${SERVICE_KEY}`, apikey: SERVICE_KEY },
-        body: JSON.stringify({ account_id: acc.id, source: accountIds ? "manual-check" : "poll" }),
+        body: JSON.stringify({ account_id: acc.id, source: accountIds ? "manual-check" : "poll", mode: "posts", force: true }),
       });
       if (!r.ok) console.error(`[poll ${runId}] refresh HTTP ${r.status} for ${acc.username}`);
     } catch (e) {

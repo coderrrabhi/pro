@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Zap, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { UpiMark, UpiAppsRow, BrandTile } from './BrandIcons';
 
 const QUICK_AMOUNTS = [100, 500, 1000, 5000];
 const MIN_AMOUNT = 50;
@@ -89,17 +90,22 @@ export default function ZapUpiDepositCard() {
     <div className="relative rounded-2xl bg-gradient-to-br from-white/[0.06] to-white/[0.02] border border-white/10 p-6 backdrop-blur-md shadow-[0_20px_60px_-20px_rgba(124,58,237,0.2)]">
       <div className="relative flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center">
-            <Zap className="w-4 h-4 text-white" fill="white" />
-          </div>
+          <BrandTile className="h-10 w-14">
+            <UpiMark className="h-5 w-auto" />
+          </BrandTile>
           <div>
             <h3 className="text-[15px] font-semibold text-white leading-tight">Pay with UPI</h3>
-            <p className="text-[11px] text-white/50 mt-0.5">GPay · PhonePe · Paytm · BHIM</p>
+            <p className="text-[11px] text-white/50 mt-0.5">Instant · Auto-credit in seconds</p>
           </div>
         </div>
         <span className="px-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[9px] font-semibold uppercase tracking-wider">
           Instant
         </span>
+      </div>
+
+      {/* Real UPI app marks in their brand colours */}
+      <div className="relative mb-5">
+        <UpiAppsRow />
       </div>
 
       <div className="relative space-y-4">
@@ -148,7 +154,7 @@ export default function ZapUpiDepositCard() {
         >
           {loading ? (<><Loader2 className="w-4 h-4 animate-spin" /> <span>Opening UPI…</span></>)
             : polling ? (<><Loader2 className="w-4 h-4 animate-spin" /> <span>Verifying…</span></>)
-            : (<><Zap className="w-4 h-4" fill="white" /> <span>Pay ₹{Math.floor(Number(amount) || 0)} via UPI</span></>)}
+            : (<><UpiMark className="h-4 w-auto" /> <span>Pay ₹{Math.floor(Number(amount) || 0)} via UPI</span></>)}
         </button>
 
         <div className="flex items-center justify-center gap-1.5 pt-1">

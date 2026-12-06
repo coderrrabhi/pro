@@ -156,13 +156,16 @@ export default function MyPosts() {
     enabled: !!user?.id,
   });
 
-  // Auto-refresh selected account's media on mount so posts land quickly
+  // Auto-refresh selected account's media on mount so posts land quickly.
+  // Posts-only + cached: re-opening My Posts within 15 min costs 0 Zyla
+  // calls, otherwise exactly 1 (no profile call — profile data is already
+  // in the DB).
   useEffect(() => {
     if (!selectedAccountId) return;
     setRefreshing(true);
     (async () => {
       try {
-        await supabase.functions.invoke('instagram-refresh-media', { body: { account_id: selectedAccountId } });
+        await supabase.functions.invoke('instagram-refresh-media', { body: { account_id: selectedAccountId, source: 'myposts', mode: 'posts' } });
         qc.invalidateQueries({ queryKey: igQueryKeys.postsSummary() });
       } catch { /* silent */ }
       finally { setRefreshing(false); }

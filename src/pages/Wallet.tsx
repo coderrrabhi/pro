@@ -7,14 +7,13 @@ import { useCurrency } from '@/hooks/useCurrency';
 
 import OxapayDepositCard from '@/components/wallet/OxapayDepositCard';
 import ZapUpiDepositCard from '@/components/wallet/ZapUpiDepositCard';
+import { UpiMark, BitcoinMark, PaymentMethodMark } from '@/components/wallet/BrandIcons';
 import {
   Wallet as WalletIcon,
   ArrowUpRight,
   ArrowDownLeft,
   RefreshCw,
   ExternalLink,
-  Zap,
-  Bitcoin,
   Sparkles,
   ShieldCheck,
 } from 'lucide-react';
@@ -127,16 +126,20 @@ export default function Wallet() {
               {/* Right: mini stats */}
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/5">
-                  <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="w-6 h-6 rounded-full bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center">
+                    <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-400" />
+                  </span>
                   <div className="leading-tight">
-                    <p className="text-[8px] font-semibold uppercase tracking-wider text-white/40">In</p>
+                    <p className="text-[8px] font-semibold uppercase tracking-wider text-emerald-300/80">In</p>
                     <p className="text-[11px] font-semibold text-white">{formatPrice(wallet?.total_deposited || 0)}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/5">
-                  <ArrowUpRight className="w-3.5 h-3.5 text-rose-400" />
+                  <span className="w-6 h-6 rounded-full bg-rose-500/15 border border-rose-500/25 flex items-center justify-center">
+                    <ArrowUpRight className="w-3.5 h-3.5 text-rose-400" />
+                  </span>
                   <div className="leading-tight">
-                    <p className="text-[8px] font-semibold uppercase tracking-wider text-white/40">Out</p>
+                    <p className="text-[8px] font-semibold uppercase tracking-wider text-rose-300/80">Out</p>
                     <p className="text-[11px] font-semibold text-white">{formatPrice(wallet?.total_spent || 0)}</p>
                   </div>
                 </div>
@@ -164,7 +167,9 @@ export default function Wallet() {
                     : 'text-white/50 hover:text-white/80')
                 }
               >
-                <Zap className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center rounded-md bg-white px-1.5 py-1">
+                  <UpiMark className="h-3.5 w-auto" />
+                </span>
                 UPI · INR
                 {method === 'upi' && (
                   <span className="ml-1 h-1.5 w-1.5 rounded-full bg-emerald-400" style={{ animation: 'vault-pulse 1.8s ease-in-out infinite' }} />
@@ -179,7 +184,7 @@ export default function Wallet() {
                     : 'text-white/50 hover:text-white/80')
                 }
               >
-                <Bitcoin className="w-3.5 h-3.5" />
+                <BitcoinMark className="w-4 h-4" />
                 Crypto · USD
               </button>
             </div>
@@ -203,12 +208,15 @@ export default function Wallet() {
                   key={f}
                   onClick={() => setFilter(f)}
                   className={
-                    'flex-1 py-2 rounded-lg text-xs font-semibold transition-all ' +
+                    'flex-1 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ' +
                     (filter === f
                       ? 'bg-white/[0.08] text-white border border-white/10'
                       : 'text-white/40 hover:text-white/70')
                   }
                 >
+                  {f === 'deposit' && <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-400" />}
+                  {f === 'order' && <ArrowUpRight className="w-3.5 h-3.5 text-rose-400" />}
+                  {f === 'refund' && <RefreshCw className="w-3.5 h-3.5 text-sky-300" />}
                   {f === 'all' ? 'All' : f === 'deposit' ? 'Deposits' : f === 'order' ? 'Orders' : 'Refunds'}
                 </button>
               ))}
@@ -231,7 +239,8 @@ export default function Wallet() {
                         </p>
                         <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-1">
                           {tx.payment_method && (
-                            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/10 text-white/60">
+                            <span className="inline-flex items-center gap-1 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.05] border border-white/10 text-white/60">
+                              <PaymentMethodMark method={tx.payment_method} className="h-3.5 w-3.5" />
                               {tx.payment_method.replace(/_/g, ' ').toUpperCase()}
                             </span>
                           )}

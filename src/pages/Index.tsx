@@ -2,7 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Sparkles, Zap, Shield, BarChart3, Wallet as WalletIcon,
-  Shuffle, Activity, Check, Instagram, Youtube, MessageCircle, Globe
+  Shuffle, Activity, Check, Instagram, Youtube, MessageCircle, Globe,
+  FileText, Lock, Mail, CircleHelp, Code2, ShieldCheck
 } from 'lucide-react';
 import { PageMeta } from '@/components/seo/PageMeta';
 import logo from '@/assets/logo.jpg';
@@ -366,7 +367,7 @@ const Index = () => {
       </section>
 
       {/* CTA band */}
-      <section className="relative py-24 border-t border-white/5">
+      <section className="relative py-14 sm:py-16 border-t border-white/5">
         <div className="max-w-4xl mx-auto px-5 sm:px-8 text-center">
           <h2 className="!text-white text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] mb-5">
             Ready to ship{' '}
@@ -390,17 +391,97 @@ const Index = () => {
       </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-white/5 py-10">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/75">
-          <div className="flex items-center gap-2.5">
-            <img src={logo} alt="OrganicSMM Pro" className="h-6 w-6 rounded object-cover ring-1 ring-white/10" />
-            <span>© {new Date().getFullYear()} OrganicSMM Pro. All rights reserved.</span>
+      {/* Footer — landing page only, at the bottom (dark, site theme) */}
+      <footer className="bg-[#030303] border-t border-white/10 text-white/70">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          {/* Brand */}
+          <div>
+            <div className="flex items-center gap-3">
+              <img src={logo} alt="OrganicSMM" className="h-10 w-10 rounded-xl object-cover ring-1 ring-white/10" />
+              <span className="text-lg font-bold text-white">OrganicSMM</span>
+            </div>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
+              Revolutionary organic social media growth platform with natural delivery patterns.
+            </p>
           </div>
-          <div className="flex items-center gap-6">
-            <Link to="/legal/terms" className="hover:text-white/70">Terms</Link>
-            <Link to="/legal/privacy" className="hover:text-white/70">Privacy</Link>
-            <Link to="/support" className="hover:text-white/70">Support</Link>
+
+          {/* SMM Panels */}
+          <div>
+            <h3 className="text-sm font-bold tracking-wide text-white">SMM PANELS</h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {[
+                { label: 'All Services', to: '/services' },
+                { label: 'Instagram Engagement Automation', to: '/engagement-order' },
+                { label: 'Engagement Automation Platform', to: '/engagement-order' },
+                { label: 'Auto Engagement Panel', to: '/auto-boost' },
+                { label: 'Instagram SMM Panel', to: '/instagram' },
+              ].map((l) => (
+                <li key={l.label}>
+                  <Link to={l.to} className="text-white/60 hover:text-white transition-colors">{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Legal */}
+          <div>
+            <h3 className="text-sm font-bold tracking-wide text-white">LEGAL</h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {[
+                { label: 'Terms of Service', to: '/terms', Icon: FileText },
+                { label: 'Privacy Policy', to: '/privacy', Icon: Lock },
+                { label: 'Refund Policy', to: '/refund', Icon: FileText },
+                { label: 'Shipping & Delivery', to: '/shipping', Icon: FileText },
+                { label: 'Cookie Policy', to: '/cookies', Icon: FileText },
+                { label: 'Report Abuse & Grievance Officer', to: '/contact', Icon: Shield },
+              ].map((l) => (
+                <li key={l.label}>
+                  <Link to={l.to} className="flex items-center gap-2 text-white/60 hover:text-white transition-colors">
+                    <l.Icon className="h-3.5 w-3.5 shrink-0 text-white/40" />
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Support */}
+          <div>
+            <h3 className="text-sm font-bold tracking-wide text-white">SUPPORT</h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {[
+                { label: 'About Us', to: '/about', Icon: CircleHelp },
+                { label: 'Contact Us', to: '/contact', Icon: Mail },
+                { label: 'Help Center', to: '/support', Icon: CircleHelp },
+                { label: 'API Documentation', to: '/api-access', Icon: Code2 },
+              ].map((l) => (
+                <li key={l.label}>
+                  <Link to={l.to} className="flex items-center gap-2 text-white/60 hover:text-white transition-colors">
+                    <l.Icon className="h-3.5 w-3.5 shrink-0 text-white/40" />
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <a href="mailto:organicsmmofficial@gmail.com" className="text-white/60 hover:text-white transition-colors">
+                  organicsmmofficial@gmail.com
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+            <p className="text-white/50">© {new Date().getFullYear()} OrganicSMM. All rights reserved. Operated as an Automated Digital Marketing API Intermediary.</p>
+            <div className="flex items-center gap-5 shrink-0 text-white/60">
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-emerald-400" /> SSL Secured
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Zap className="h-4 w-4 text-emerald-400" /> 99.9% Uptime
+              </span>
+            </div>
           </div>
         </div>
       </footer>

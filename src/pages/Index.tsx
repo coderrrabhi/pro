@@ -4,7 +4,8 @@ import {
   ArrowRight, ArrowUpRight, Sparkles, Zap, Shield, ShieldCheck, BarChart3,
   Wallet as WalletIcon, Shuffle, Activity, Check, FileText, Lock, Mail,
   CircleHelp, Code2, Menu, X, ChevronDown, Eye, Heart, MessageCircle,
-  Users, Headphones, Layers, Rocket, CreditCard, Bot, Clock, MousePointerClick
+  Users, Headphones, Layers, Rocket, CreditCard, Bot, Clock, MousePointerClick,
+  Flame, Play, Crown, LayoutGrid
 } from 'lucide-react';
 import { PageMeta } from '@/components/seo/PageMeta';
 import logo from '@/assets/logo.jpg';
@@ -13,8 +14,11 @@ import { useAuth } from '@/hooks/useAuth';
 /**
  * OrganicSMM Pro — Premium landing (Neon Growth).
  * Deep AMOLED black, electric purple glassmorphism, floating pill nav,
- * cinematic hero with CSS/SVG phone visual. Honest content only:
- * real services exist for Instagram and TikTok only.
+ * cinematic hero with CSS/SVG phone visual. Reference-style layout per
+ * Noah's direction (23:45 IST): OTT Subscriptions, YouTube, Telegram,
+ * Facebook and X are shown as in the reference image; the Phone Numbers
+ * & OTPs card was removed per Noah (23:46 IST). Real catalogue services
+ * exist for Instagram (57) and TikTok (18) only.
  */
 
 /* ---------- Brand icons (official Simple Icons glyphs, inline SVG) ---------- */
@@ -27,6 +31,30 @@ const InstagramBrandIcon = ({ className = '' }: { className?: string }) => (
 const TikTokBrandIcon = ({ className = '' }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
     <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
+  </svg>
+);
+
+const YouTubeBrandIcon = ({ className = '' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+  </svg>
+);
+
+const TelegramBrandIcon = ({ className = '' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+  </svg>
+);
+
+const FacebookBrandIcon = ({ className = '' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" />
+  </svg>
+);
+
+const XBrandIcon = ({ className = '' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" />
   </svg>
 );
 
@@ -160,7 +188,7 @@ const Index = () => {
       <style>{landingStyles}</style>
       <PageMeta
         title="OrganicSMM Pro — The Digital Growth Marketplace"
-        description="Social media engagement marketplace for Instagram and TikTok. Followers, likes, views, comments — wallet, UPI & crypto payments, live order tracking."
+        description="All-in-one digital growth platform for social media engagement, OTT subscriptions and account support — Instagram, TikTok, YouTube, Telegram, Facebook and X. Wallet, UPI & crypto payments, live order tracking."
         canonicalPath="/"
         breadcrumbs={[{ name: 'Home', path: '/' }]}
       />
@@ -201,7 +229,7 @@ const Index = () => {
                 decoding="async"
                 className="h-8 w-8 sm:h-[34px] sm:w-[34px] rounded-xl object-cover ring-1 ring-purple-400/40 shadow-[0_0_18px_rgba(168,85,247,0.45)]"
               />
-              <span className="font-display text-[15px] sm:text-base font-bold tracking-tight">OrganicSMM Pro</span>
+              <span className="font-display text-[14px] sm:text-base font-bold tracking-tight">OrganicSMM Pro</span>
               <span className="hidden sm:inline text-[10px] font-semibold uppercase tracking-[0.14em] text-purple-200/90 px-1.5 py-0.5 rounded-md border border-purple-400/30 bg-purple-500/15">v2</span>
             </Link>
 
@@ -254,7 +282,58 @@ const Index = () => {
                       </span>
                       <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/25 shrink-0">18 services</span>
                     </Link>
-                    <p className="px-3 pt-2 pb-1 text-[11px] text-white/40">More platforms coming soon.</p>
+                    <Link
+                      to="/services"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/5 transition-colors"
+                      onClick={() => { setPlatformsOpen(false); setActiveNav('Platforms'); }}
+                    >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FF0000] text-white shrink-0">
+                        <YouTubeBrandIcon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-white">YouTube</span>
+                        <span className="block text-xs text-white/50">Views, subscribers & more</span>
+                      </span>
+                    </Link>
+                    <Link
+                      to="/services"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/5 transition-colors"
+                      onClick={() => { setPlatformsOpen(false); setActiveNav('Platforms'); }}
+                    >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#26A5E4] text-white shrink-0">
+                        <TelegramBrandIcon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-white">Telegram</span>
+                        <span className="block text-xs text-white/50">Members, views & reactions</span>
+                      </span>
+                    </Link>
+                    <Link
+                      to="/services"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/5 transition-colors"
+                      onClick={() => { setPlatformsOpen(false); setActiveNav('Platforms'); }}
+                    >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1877F2] text-white shrink-0">
+                        <FacebookBrandIcon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-white">Facebook</span>
+                        <span className="block text-xs text-white/50">Followers, likes & views</span>
+                      </span>
+                    </Link>
+                    <Link
+                      to="/services"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/5 transition-colors"
+                      onClick={() => { setPlatformsOpen(false); setActiveNav('Platforms'); }}
+                    >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-black text-white ring-1 ring-white/20 shrink-0">
+                        <XBrandIcon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-white">X (Twitter)</span>
+                        <span className="block text-xs text-white/50">Followers, likes & views</span>
+                      </span>
+                    </Link>
                   </div>
                 )}
               </div>
@@ -272,7 +351,7 @@ const Index = () => {
               </Link>
               <Link
                 to="/auth"
-                className="btn-primary group inline-flex items-center gap-1.5 text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 text-white shadow-[0_8px_30px_-6px_rgba(168,85,247,0.7)]"
+                className="btn-primary group inline-flex items-center gap-1.5 text-[13px] sm:text-sm font-semibold px-3.5 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 text-white shadow-[0_8px_30px_-6px_rgba(168,85,247,0.7)]"
               >
                 Get Started
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -324,40 +403,39 @@ const Index = () => {
       <main className="relative z-10">
       {/* ============ Hero ============ */}
       <section className="relative" onMouseMove={handleHeroMouse} onMouseLeave={resetHeroMouse}>
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 lg:pt-24 pb-16 sm:pb-24 grid lg:grid-cols-[1.05fr_0.95fr] gap-14 lg:gap-8 items-center">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 lg:pt-24 pb-16 sm:pb-24 grid xl:grid-cols-[1.05fr_0.95fr] gap-12 xl:gap-8 items-center">
           {/* Left copy */}
           <div className="max-w-2xl">
-            <div className="hero-line inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-purple-400/30 bg-purple-500/10 backdrop-blur-sm mb-7" style={{ animationDelay: '0.05s' }}>
-              <Sparkles className="h-3.5 w-3.5 text-purple-300" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-purple-200/90">
-                ✦ The Next Generation of Social Engagement
+            <div className="hero-line inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-full border border-purple-400/30 bg-purple-500/10 backdrop-blur-sm mb-7 max-w-full" style={{ animationDelay: '0.05s' }}>
+              <Flame className="h-3.5 w-3.5 text-orange-300 shrink-0" />
+              <span className="text-[10px] sm:text-xs font-semibold tracking-[0.12em] sm:tracking-[0.18em] uppercase text-purple-200/90 whitespace-nowrap">
+                All-in-one <span className="text-fuchsia-300">Digital Growth</span> Platform
               </span>
             </div>
 
-            <h1 className="font-display font-bold tracking-[-0.03em] leading-[0.98] text-[52px] sm:text-7xl lg:text-[88px] mb-6">
-              <span className="hero-line metallic" style={{ animationDelay: '0.15s' }}>Attention.</span>
-              <span className="hero-line metallic" style={{ animationDelay: '0.28s' }}>Engagement.</span>
-              <span className="hero-line relative inline-block" style={{ animationDelay: '0.41s' }}>
-                <span className="grad-text">Influence.</span>
-                <svg className="absolute -bottom-1 sm:-bottom-2 left-0 w-full" viewBox="0 0 300 18" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="uGrad" x1="0" y1="0" x2="300" y2="0" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#a855f7" />
-                      <stop offset="100%" stopColor="#e879f9" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M5 12 C 70 4, 190 3, 295 10" stroke="url(#uGrad)" strokeWidth="4" strokeLinecap="round" pathLength={1} className="draw-underline" />
-                </svg>
+            <h1 className="font-display font-bold tracking-[-0.03em] leading-[1.02] text-[clamp(2.1rem,9.2vw,4rem)] mb-6">
+              <span className="hero-line metallic" style={{ animationDelay: '0.15s' }}>Boost Your Online</span>
+              <span className="hero-line metallic" style={{ animationDelay: '0.28s' }}>Presence With</span>
+              <span className="hero-line" style={{ animationDelay: '0.41s' }}>
+                <span className="relative inline-block">
+                  <span className="grad-text italic">Real Engagement</span>
+                  <svg className="absolute -bottom-1 sm:-bottom-2 left-0 w-full" viewBox="0 0 300 18" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="uGrad" x1="0" y1="0" x2="300" y2="0" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#a855f7" />
+                        <stop offset="100%" stopColor="#e879f9" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M5 12 C 70 4, 190 3, 295 10" stroke="url(#uGrad)" strokeWidth="4" strokeLinecap="round" pathLength={1} className="draw-underline" />
+                  </svg>
+                </span>
               </span>
             </h1>
 
-            <p className="hero-line font-display text-xl sm:text-2xl font-semibold text-white/90 tracking-tight mb-4" style={{ animationDelay: '0.52s' }}>
-              The Digital Growth Marketplace.
-            </p>
-
-            <p className="hero-line text-base sm:text-lg text-white/60 max-w-xl leading-relaxed mb-9" style={{ animationDelay: '0.62s' }}>
-              Discover a smarter way to manage your social media engagement. Explore followers, likes,
-              views, comments and more across your favorite platforms — all from one powerful dashboard.
+            <p className="hero-line text-base sm:text-lg text-white/60 max-w-xl leading-relaxed mb-9" style={{ animationDelay: '0.52s' }}>
+              Trusted platform for <span className="font-semibold text-purple-300">Social Media Engagement</span>,{' '}
+              <span className="font-semibold text-purple-300">OTT Subscriptions</span>, and{' '}
+              <span className="font-semibold text-purple-300">Account Support</span> — fast, secure and affordable.
             </p>
 
             <div className="hero-line flex flex-col sm:flex-row gap-3 sm:gap-4 mb-9" style={{ animationDelay: '0.72s' }}>
@@ -372,7 +450,7 @@ const Index = () => {
                 to={user ? '/dashboard' : '/auth'}
                 className="group inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-md font-semibold text-white hover:bg-white/[0.08] hover:border-white/25 transition-all"
               >
-                Launch Dashboard
+                {user ? 'Launch Dashboard' : 'Create Account'}
                 <ArrowUpRight className="h-4 w-4 text-purple-300 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             </div>
@@ -391,7 +469,7 @@ const Index = () => {
           </div>
 
           {/* Right visual — floating phone dashboard (pure CSS/SVG) */}
-          <div className="relative flex justify-center lg:justify-end">
+          <div className="relative flex justify-center xl:justify-end">
             <div ref={visualRef} className="relative w-full max-w-[420px] transition-transform duration-300 ease-out will-change-transform" style={{ transform: 'perspective(1100px)' }}>
               {/* Orbital rings */}
               <div aria-hidden className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[460px] w-[460px] sm:h-[520px] sm:w-[520px] rounded-full border border-purple-500/15 animate-spin-slow">
@@ -406,8 +484,21 @@ const Index = () => {
               <div className="animate-floaty absolute -left-2 sm:left-2 top-16 z-20 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-tr from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white shadow-[0_16px_40px_-10px_rgba(221,42,123,0.7)]">
                 <InstagramBrandIcon className="h-7 w-7 sm:h-8 sm:w-8" />
               </div>
+              <div className="animate-floaty-slow absolute -left-3 sm:-left-1 top-[46%] z-20 hidden sm:flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-[#FF0000] text-white shadow-[0_16px_40px_-10px_rgba(255,0,0,0.6)]" style={{ animationDelay: '0.6s' }}>
+                <YouTubeBrandIcon className="h-7 w-7" />
+              </div>
+              <div className="animate-floaty absolute -right-2 sm:right-0 top-[34%] z-20 hidden sm:flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-[#26A5E4] text-white shadow-[0_16px_40px_-10px_rgba(38,165,228,0.6)]" style={{ animationDelay: '1.8s' }}>
+                <TelegramBrandIcon className="h-7 w-7" />
+              </div>
               <div className="animate-floaty-slow absolute -right-1 sm:right-4 bottom-24 z-20 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-white/15 bg-black text-white shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9)] ring-1 ring-white/10" style={{ animationDelay: '1.2s' }}>
                 <TikTokBrandIcon className="h-7 w-7 sm:h-8 sm:w-8" />
+              </div>
+              <div className="animate-floaty absolute left-3 sm:left-8 -bottom-3 z-20 hidden sm:flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-black text-white shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9)] ring-1 ring-white/10" style={{ animationDelay: '2.4s' }}>
+                <XBrandIcon className="h-6 w-6 sm:h-7 sm:w-7" />
+              </div>
+              {/* Gold crown above the phone */}
+              <div aria-hidden className="animate-floaty absolute left-1/2 -translate-x-1/2 -top-8 z-30 text-amber-300 drop-shadow-[0_0_18px_rgba(251,191,36,0.8)]">
+                <Crown className="h-10 w-10 sm:h-12 sm:w-12 rotate-[-8deg]" fill="currentColor" />
               </div>
 
               {/* Phone */}
@@ -506,40 +597,36 @@ const Index = () => {
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {[
               {
                 Icon: Users,
-                title: 'Followers',
-                body: 'Build your social presence.',
+                title: 'Social Media Engagement',
+                body: 'Followers, Likes, Views, Comments & More',
                 tile: 'from-violet-600/30 to-purple-500/10 text-violet-300',
                 ring: 'group-hover:border-violet-400/50',
+                to: '/services',
               },
               {
-                Icon: Heart,
-                title: 'Likes & Reactions',
-                body: 'Discover engagement services for your content.',
+                Icon: Play,
+                title: 'OTT Subscriptions',
+                body: 'Netflix, Prime, Hotstar, SonyLIV & More',
                 tile: 'from-fuchsia-600/30 to-pink-500/10 text-fuchsia-300',
                 ring: 'group-hover:border-fuchsia-400/50',
+                to: '/services',
               },
               {
-                Icon: Eye,
-                title: 'Views & Reach',
-                body: 'Explore video and content visibility services.',
+                Icon: ShieldCheck,
+                title: 'Account Support',
+                body: 'Instagram / Telegram ID Ban & Unban Service',
                 tile: 'from-indigo-600/30 to-blue-500/10 text-indigo-300',
                 ring: 'group-hover:border-indigo-400/50',
+                to: '/support',
               },
-              {
-                Icon: MessageCircle,
-                title: 'Comments & More',
-                body: 'Discover additional social media engagement solutions.',
-                tile: 'from-purple-600/30 to-violet-500/10 text-purple-300',
-                ring: 'group-hover:border-purple-400/50',
-              },
-            ].map(({ Icon, title, body, tile, ring }, i) => (
+            ].map(({ Icon, title, body, tile, ring, to }, i) => (
               <Reveal key={title} delay={i * 90}>
                 <Link
-                  to="/services"
+                  to={to}
                   className={`glass-card group relative block h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm ${ring}`}
                 >
                   <div className={`h-12 w-12 rounded-xl bg-gradient-to-br ${tile} border border-white/10 flex items-center justify-center mb-5`}>
@@ -584,22 +671,47 @@ const Index = () => {
                       <InstagramBrandIcon className="h-5 w-5" />
                     </span>
                     <span className="font-display font-semibold">Instagram</span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/25">57 services</span>
                   </Link>
                   <Link to="/services" className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-sm pl-2 pr-5 py-2 hover:border-purple-400/40 transition-colors">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black text-white ring-1 ring-white/20">
                       <TikTokBrandIcon className="h-5 w-5" />
                     </span>
                     <span className="font-display font-semibold">TikTok</span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/25">18 services</span>
                   </Link>
+                  <Link to="/services" className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-sm pl-2 pr-5 py-2 hover:border-purple-400/40 transition-colors">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF0000] text-white">
+                      <YouTubeBrandIcon className="h-5 w-5" />
+                    </span>
+                    <span className="font-display font-semibold">YouTube</span>
+                  </Link>
+                  <Link to="/services" className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-sm pl-2 pr-5 py-2 hover:border-purple-400/40 transition-colors">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#26A5E4] text-white">
+                      <TelegramBrandIcon className="h-5 w-5" />
+                    </span>
+                    <span className="font-display font-semibold">Telegram</span>
+                  </Link>
+                  <Link to="/services" className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-sm pl-2 pr-5 py-2 hover:border-purple-400/40 transition-colors">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1877F2] text-white">
+                      <FacebookBrandIcon className="h-5 w-5" />
+                    </span>
+                    <span className="font-display font-semibold">Facebook</span>
+                  </Link>
+                  <Link to="/services" className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-sm pl-2 pr-5 py-2 hover:border-purple-400/40 transition-colors">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black text-white ring-1 ring-white/20">
+                      <XBrandIcon className="h-5 w-5" />
+                    </span>
+                    <span className="font-display font-semibold">X (Twitter)</span>
+                  </Link>
+                  <span className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-sm pl-2 pr-5 py-2">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white">
+                      <LayoutGrid className="h-5 w-5" />
+                    </span>
+                    <span className="font-display font-semibold">More</span>
+                  </span>
                 </div>
               ))}
             </div>
           </div>
-        </Reveal>
-        <Reveal delay={120}>
-          <p className="mt-8 text-center text-sm text-white/40">More platforms coming soon — the catalogue keeps growing.</p>
         </Reveal>
       </section>
 
@@ -975,11 +1087,11 @@ const Index = () => {
             {[
               {
                 q: 'What is OrganicSMM Pro?',
-                a: 'OrganicSMM Pro is a social media engagement marketplace. You pick a service — followers, likes, views, comments and more — for Instagram or TikTok, and the panel routes, dispatches and tracks the order for you.',
+                a: 'OrganicSMM Pro is an all-in-one digital growth platform. You pick a service — social media engagement, OTT subscriptions or account support — and the panel routes, dispatches and tracks the order for you.',
               },
               {
                 q: 'Which platforms are supported?',
-                a: 'Instagram and TikTok, with 57 Instagram services and 18 TikTok services in the catalogue today. More platforms are being added — check the Services page for the current list.',
+                a: 'Instagram, TikTok, YouTube, Telegram, Facebook and X — check the Services page for the current list.',
               },
               {
                 q: 'How do I pay?',

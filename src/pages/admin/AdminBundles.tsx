@@ -273,6 +273,9 @@ export default function AdminBundles() {
       queryClient.invalidateQueries({ queryKey: ['admin-bundles'] });
       setDeleteBundle(null);
     },
+    onError: (error: any) => {
+      toast({ title: 'Bundle could not be deleted', description: error?.message || 'Unknown error', variant: 'destructive' });
+    },
   });
 
   // Add item to bundle
@@ -1324,6 +1327,18 @@ function ProviderMappingDialog({
         toast({ title: `Service #${data.serviceId.trim()} imported & linked!` });
       }
 
+      // Validate: every checked account must have a Service ID.
+      // service_provider_mapping.provider_service_id is NOT NULL, so a
+      // checked row with a blank Service ID made the insert fail - and the
+      // old code ignored that error, so the dialog still said "saved".
+      const checkedWithoutServiceId = Object.entries(mappings).filter(
+        ([_, v]) => v.checked && !v.serviceId?.trim()
+      );
+      if (checkedWithoutServiceId.length > 0) {
+        toast({ title: 'Service ID missing', description: 'Checked provider accounts need a Service ID before saving.', variant: 'destructive' });
+        throw new Error('Service ID missing for checked provider account(s)');
+      }
+
       // Get current mappings
       const { data: currentMappings } = await supabase
         .from('service_provider_mapping')
@@ -1340,10 +1355,11 @@ function ProviderMappingDialog({
       // Batch delete removed mappings
       const toDelete = (currentMappings || []).filter(m => !newAccountIds.has(m.provider_account_id));
       if (toDelete.length > 0) {
-        await supabase
+        const { error: deleteError } = await supabase
           .from('service_provider_mapping')
           .delete()
           .in('id', toDelete.map(m => m.id));
+        if (deleteError) throw deleteError;
       }
 
       // Batch upsert mappings - split into updates and inserts
@@ -1355,30 +1371,35 @@ function ProviderMappingDialog({
         if (currentAccountIds.has(accountId)) {
           const existing = currentMappings?.find(m => m.provider_account_id === accountId);
           if (existing) {
-            toUpdate.push({ id: existing.id, provider_service_id: data.serviceId, sort_order: data.sortOrder });
+            toUpdate.push({ id: existing.id, provider_service_id: data.serviceId.trim(), sort_order: data.sortOrder });
           }
         } else {
           toInsert.push({
             service_id: currentServiceId,
             provider_account_id: accountId,
-            provider_service_id: data.serviceId,
+            provider_service_id: data.serviceId.trim(),
             sort_order: data.sortOrder,
             is_active: true,
           });
         }
       }
 
-      // Run updates and inserts in parallel
+      // Run updates and inserts in parallel - and CHECK the errors.
+      // Previously these were awaited without checking .error, so a failed
+      // insert/update still showed "Provider mappings saved!".
       if (toInsert.length > 0) {
-        await supabase.from('service_provider_mapping').insert(toInsert);
+        const { error: insertError } = await supabase.from('service_provider_mapping').insert(toInsert);
+        if (insertError) throw insertError;
       }
-      await Promise.all(
+      const updateResults = await Promise.all(
         toUpdate.map(u =>
           supabase.from('service_provider_mapping')
             .update({ provider_service_id: u.provider_service_id, sort_order: u.sort_order, is_active: true })
             .eq('id', u.id)
         )
       );
+      const failedUpdate = updateResults.find(r => r.error);
+      if (failedUpdate?.error) throw failedUpdate.error;
 
       // Refresh service prices from provider API for all checked accounts
       // This ensures we always have the real provider rate (not stale/placeholder prices)

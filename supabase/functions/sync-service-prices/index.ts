@@ -21,9 +21,8 @@ Deno.serve(async (req) => {
     if (!authHeader) throw new Error("Not authenticated");
     const token = authHeader.replace("Bearer ", "");
     
-    // Bypass for cron/system calls
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const isSystemCall = (token === serviceRoleKey) || (anonKey && token === anonKey);
+    // Bypass for cron/system calls (service-role only — anon key is public and must never count as system)
+    const isSystemCall = (token === serviceRoleKey);
 
     if (!isSystemCall) {
       const { data: { user }, error: authError } = await supabase.auth.getUser(token);

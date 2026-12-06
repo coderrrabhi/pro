@@ -37,6 +37,16 @@ function bucketFor(type: string): RatioKey | "views" | "followers" | null {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  // Cron-only: only the server/cron may call this (service-role key).
+  // The anon key is public — it must never trigger order execution.
+  const _auth = req.headers.get('Authorization');
+  const _svc = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  if (_auth !== `Bearer ${_svc}`) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,

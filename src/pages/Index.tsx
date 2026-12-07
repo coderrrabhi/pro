@@ -114,7 +114,7 @@ const landingStyles = `
   @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   .bar-grow { transform-origin: bottom; animation: barGrow 1.1s cubic-bezier(.22,1,.36,1) both; }
   @keyframes heroLine { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: translateY(0); } }
-  .hero-line { display: block; opacity: 0; animation: heroLine .9s cubic-bezier(.22,1,.36,1) forwards; }
+  .hero-line { opacity: 0; animation: heroLine .9s cubic-bezier(.22,1,.36,1) forwards; }
   @keyframes drawLine { to { stroke-dashoffset: 0; } }
   .draw-underline { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawLine 1.1s .9s ease forwards; }
   @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
@@ -414,9 +414,9 @@ const Index = () => {
             </div>
 
             <h1 className="font-display font-bold tracking-[-0.03em] leading-[1.02] text-[clamp(2.1rem,9.2vw,4rem)] mb-6">
-              <span className="hero-line metallic" style={{ animationDelay: '0.15s' }}>Boost Your Online</span>
-              <span className="hero-line metallic" style={{ animationDelay: '0.28s' }}>Presence With</span>
-              <span className="hero-line" style={{ animationDelay: '0.41s' }}>
+              <span className="hero-line block metallic" style={{ animationDelay: '0.15s' }}>Boost Your Online</span>
+              <span className="hero-line block metallic" style={{ animationDelay: '0.28s' }}>Presence With</span>
+              <span className="hero-line block" style={{ animationDelay: '0.41s' }}>
                 <span className="relative inline-block">
                   <span className="grad-text italic">Real Engagement</span>
                   <svg className="absolute -bottom-1 sm:-bottom-2 left-0 w-full" viewBox="0 0 300 18" fill="none" preserveAspectRatio="none" aria-hidden="true">

@@ -58,6 +58,7 @@ const EngagementOrderDetail = lazy(() => import("./pages/EngagementOrderDetail")
 const MassOrder = lazy(() => import("./pages/MassOrder"));
 const InstagramPage = lazy(() => import("./pages/Instagram"));
 const MyPosts = lazy(() => import("./pages/MyPosts"));
+const TikTokPosts = lazy(() => import("./pages/TikTokPosts"));
 const AutoBoost = lazy(() => import("./pages/AutoBoost"));
 const SingleOrder = lazy(() => import("./pages/SingleOrder"));
 const AdminSingleOrderServices = lazy(() => import("./pages/admin/AdminSingleOrderServices"));
@@ -134,6 +135,7 @@ const App = () => {
       import("./pages/Settings").catch(() => {});
       import("./pages/EngagementOrderDetail").catch(() => {});
       import("./pages/MyPosts").catch(() => {});
+      import("./pages/TikTokPosts").catch(() => {});
       import("./pages/Instagram").catch(() => {});
     });
 
@@ -186,6 +188,7 @@ const App = () => {
                     <Route path="/mass-order" element={<MassOrder />} />
                     <Route path="/instagram" element={<InstagramPage />} />
                     <Route path="/my-posts" element={<MyPosts />} />
+                    <Route path="/tiktok-posts" element={<TikTokPosts />} />
                     <Route path="/auto-boost" element={<AutoBoost />} />
                     <Route path="/telegram-bot" element={<Navigate to="/auto-boost" replace />} />
 

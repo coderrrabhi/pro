@@ -6,13 +6,15 @@
 // - Avatar uses avatar_url directly: lib/igImage.ts is Instagram-specific
 //   (it proxies only cdninstagram.com / fbcdn.net through ig-image-proxy),
 //   so it must not be used for TikTok CDN URLs.
-// - NO "View Posts" link: there is no TikTok My Posts page.
+// - "View Posts" link goes to /tiktok-posts (the TikTok videos page,
+//   mirror of /my-posts for Instagram). Added in v2.
 import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Loader2, Plus, Trash2, CheckCircle2, ShieldAlert, Lock, Zap, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { Link } from 'react-router-dom';
 import { ttQueryKeys } from '@/lib/tiktokCache';
 
 export function TikTokAccountsPanel() {
@@ -349,6 +351,9 @@ export function TikTokAccountsPanel() {
                 {checking === a.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
                 Check
               </button>
+              <Link to={`/tiktok-posts?account=${encodeURIComponent(a.id)}`} className="px-3 h-9 rounded-lg text-[12px] font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 flex flex-1 sm:flex-none items-center justify-center whitespace-nowrap">
+                View Posts
+              </Link>
 
               <button
                 onClick={() => confirm(`Remove @${a.username}?`) && removeMut.mutate(a.id)}

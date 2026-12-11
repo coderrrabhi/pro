@@ -250,6 +250,11 @@ function OrderCard({ order, onClick }: { order: any; onClick: () => void }) {
                   🌱 Organic
                 </Badge>
               )}
+              {order.bundle_name && (
+                <Badge variant="outline" className="border-primary/40 text-primary text-[11px] px-2 py-0.5">
+                  📦 {String(order.bundle_name).trim()}
+                </Badge>
+              )}
             </div>
             <a 
               href={order.link} 
